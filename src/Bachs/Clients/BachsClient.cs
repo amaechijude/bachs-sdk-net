@@ -15,8 +15,10 @@ namespace Bachs.Clients;
 /// </summary>
 public sealed class BachsClient : IBachsClient, IDisposable
 {
-    private static readonly string SdkVersion =
-        typeof(BachsClient).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
+    private static readonly string SdkVersion = typeof(BachsClient)
+        .Assembly.GetName()
+        .Version?.ToString(3)
+        ?? "1.0.0";
     private const string IdempotencyKeyHeader = "Idempotency-Key";
     private const string AccountIdHeader = "X-Account-Id";
 

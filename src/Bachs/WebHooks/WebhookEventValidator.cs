@@ -46,22 +46,6 @@ public sealed class WebhookEventValidator : IWebhookEventValidator
 
     /// <inheritdoc />
     public BachsWebhookEvent ValidateEvent(
-        string payload,
-        string signatureHeader,
-        string? secret = null,
-        int toleranceSeconds = BachsWebhook.DefaultToleranceSeconds,
-        string? timestampHeader = null
-    ) =>
-        BachsWebhook.ValidateEvent(
-            payload,
-            signatureHeader,
-            ResolveSecret(secret),
-            toleranceSeconds,
-            timestampHeader
-        );
-
-    /// <inheritdoc />
-    public BachsWebhookEvent ValidateEvent(
         byte[] payloadBytes,
         string signatureHeader,
         string? secret = null,
@@ -75,37 +59,6 @@ public sealed class WebhookEventValidator : IWebhookEventValidator
             toleranceSeconds,
             timestampHeader
         );
-
-    /// <inheritdoc />
-    public bool TryValidateEvent(
-        string payload,
-        string signatureHeader,
-        [NotNullWhen(true)] out BachsWebhookEvent? webhookEvent,
-        string? secret = null,
-        int toleranceSeconds = BachsWebhook.DefaultToleranceSeconds,
-        string? timestampHeader = null
-    )
-    {
-        string resolvedSecret;
-        try
-        {
-            resolvedSecret = ResolveSecret(secret);
-        }
-        catch
-        {
-            webhookEvent = null;
-            return false;
-        }
-
-        return BachsWebhook.TryValidateEvent(
-            payload,
-            signatureHeader,
-            resolvedSecret,
-            out webhookEvent,
-            toleranceSeconds,
-            timestampHeader
-        );
-    }
 
     /// <inheritdoc />
     public bool TryValidateEvent(
@@ -140,22 +93,6 @@ public sealed class WebhookEventValidator : IWebhookEventValidator
 
     /// <inheritdoc />
     public bool VerifySignature(
-        string payload,
-        string signatureHeader,
-        string? secret = null,
-        int toleranceSeconds = BachsWebhook.DefaultToleranceSeconds,
-        string? timestampHeader = null
-    ) =>
-        BachsWebhook.VerifySignature(
-            payload,
-            signatureHeader,
-            ResolveSecret(secret),
-            toleranceSeconds,
-            timestampHeader
-        );
-
-    /// <inheritdoc />
-    public bool VerifySignature(
         byte[] payloadBytes,
         string signatureHeader,
         string? secret = null,
@@ -169,17 +106,6 @@ public sealed class WebhookEventValidator : IWebhookEventValidator
             toleranceSeconds,
             timestampHeader
         );
-
-    /// <inheritdoc />
-    public BachsTypedEvent ValidateTypedEvent(
-        string payload,
-        string signatureHeader,
-        string? secret = null,
-        int toleranceSeconds = BachsWebhook.DefaultToleranceSeconds,
-        string? timestampHeader = null
-    ) =>
-        ValidateEvent(payload, signatureHeader, secret, toleranceSeconds, timestampHeader)
-            .ToTypedEvent();
 
     /// <inheritdoc />
     public BachsTypedEvent ValidateTypedEvent(
@@ -191,35 +117,6 @@ public sealed class WebhookEventValidator : IWebhookEventValidator
     ) =>
         ValidateEvent(payloadBytes, signatureHeader, secret, toleranceSeconds, timestampHeader)
             .ToTypedEvent();
-
-    /// <inheritdoc />
-    public bool TryValidateTypedEvent(
-        string payload,
-        string signatureHeader,
-        [NotNullWhen(true)] out BachsTypedEvent? typedEvent,
-        string? secret = null,
-        int toleranceSeconds = BachsWebhook.DefaultToleranceSeconds,
-        string? timestampHeader = null
-    )
-    {
-        if (
-            TryValidateEvent(
-                payload,
-                signatureHeader,
-                out var rawEvent,
-                secret,
-                toleranceSeconds,
-                timestampHeader
-            )
-        )
-        {
-            typedEvent = rawEvent.ToTypedEvent();
-            return true;
-        }
-
-        typedEvent = null;
-        return false;
-    }
 
     /// <inheritdoc />
     public bool TryValidateTypedEvent(

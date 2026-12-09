@@ -12,6 +12,6 @@ public abstract class BaseClient(IBachsClient bachsClient)
     /// <summary>
     /// Gets the parent Bachs client instance.
     /// </summary>
-    protected readonly IBachsClient BachsClient =
-        bachsClient ?? throw new ArgumentNullException(nameof(bachsClient));
+    protected readonly IBachsClient BachsClient = bachsClient
+        ?? throw new ArgumentNullException(nameof(bachsClient));
 }

@@ -28,6 +28,12 @@ public static class BachsJsonSerializer
     public static T? Deserialize<T>(string message) =>
         JsonSerializer.Deserialize<T>(message, DefaultSerializerOptions);
 
+    /// <summary>
+    /// Deserializes a readonlySpan byte to the specified type using Bachs default conventions.
+    /// </summary>
+    public static T? Deserialize<T>(ReadOnlySpan<byte> message) =>
+        JsonSerializer.Deserialize<T>(message, DefaultSerializerOptions);
+
     public static async Task<T?> DeserializeAsync<T>(
         Stream message,
         CancellationToken cancellationToken = default

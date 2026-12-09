@@ -12,6 +12,8 @@ namespace Bachs.WebHooks;
 public static class BachsWebhook
 {
     public const int DefaultToleranceSeconds = 300;
+    private const string TimestampHeaderKey = "t";
+    private const string SignatureHeaderKey = "v1";
 
     /// <summary>
     /// Verifies the Bachs webhook signature header (supports both X-Bachs-Signature-V2 and X-Bachs-Signature).
@@ -103,11 +105,11 @@ public static class BachsWebhook
             var key = kv[0].Trim();
             var value = kv[1].Trim();
 
-            if (key == "t" && long.TryParse(value, out var t))
+            if (key == TimestampHeaderKey && long.TryParse(value, out var t))
             {
                 timestamp = t;
             }
-            else if (key == "v1")
+            else if (key == SignatureHeaderKey)
             {
                 signatures.Add(value);
             }
@@ -202,8 +204,7 @@ public static class BachsWebhook
             );
         }
 
-        var evt =
-            BachsJsonSerializer.Deserialize<BachsWebhookEvent>(payload)
+        var evt = BachsJsonSerializer.Deserialize<BachsWebhookEvent>(payload)
             ?? throw new BachsException(
                 "Unable to deserialize webhook payload into a BachsWebhookEvent."
             );
@@ -244,9 +245,8 @@ public static class BachsWebhook
             );
         }
 
-        var payload = Encoding.UTF8.GetString(payloadBytes);
-        var evt =
-            BachsJsonSerializer.Deserialize<BachsWebhookEvent>(payload)
+        // var payload = Encoding.UTF8.GetString(payloadBytes);
+        var evt = BachsJsonSerializer.Deserialize<BachsWebhookEvent>(payloadBytes)
             ?? throw new BachsException(
                 "Unable to deserialize webhook payload into a BachsWebhookEvent."
             );
@@ -340,9 +340,9 @@ public static class BachsWebhook
         string? timestampHeader = null
     )
     {
-        ArgumentNullException.ThrowIfNull(payloadBytes);
         try
         {
+            ArgumentNullException.ThrowIfNull(payloadBytes);
             if (
                 !VerifySignature(
                     payloadBytes,

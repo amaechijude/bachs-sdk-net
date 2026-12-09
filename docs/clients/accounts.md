@@ -35,17 +35,23 @@ using Bachs.Clients;
 using Bachs.Common;
 using Bachs.Models.Accounts;
 
-var response = await client.Accounts.CreateAsync(new CreateAccountRequest
+var request = new CreateAccountRequest
 {
     Type = "standard", // 'standard', 'custom', 'express'
     Country = "NG",
     Email = "vendor@shopmarketplace.com",
     BusinessName = "Lagos Artisan Roasters",
     Capabilities = new List<string> { "transfers", "payouts" }
-}, new BachsRequestOptions
+};
+var requestOptions = new BachsRequestOptions
 {
-    IdempotencyKey = "onboard_vendor_4819"
-});
+    IdempotencyKey = "onboard_vendor_4819",
+    ScopedApiKey = "sk_live_acount_create_key"
+}
+
+var response = await client.Accounts.CreateAsync(request, requestOptions);
+
+
 if (!response.IsSuccessStatusCode)
 {
     // Handle the error: log it and take the appropriate action (return, retry, or surface it).

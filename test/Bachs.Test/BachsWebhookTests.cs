@@ -174,7 +174,7 @@ public sealed class BachsWebhookTests
         var header = $"t={timestamp},v1={hmac}";
 
         // Call without passing secret explicitly
-        var evt = client.Webhooks.ValidateEvent(payload, header);
+        var evt = client.Webhooks.ValidateEvent(GetByte(payload), header);
 
         Assert.NotNull(evt);
         Assert.Equal("evt_client_123", evt.Id);
@@ -197,7 +197,7 @@ public sealed class BachsWebhookTests
         var header = $"t={timestamp},v1={hmac}";
 
         // Pass explicit secret overriding options
-        var evt = client.Webhooks.ValidateEvent(payload, header, secret: Secret);
+        var evt = client.Webhooks.ValidateEvent(GetByte(payload), header, secret: Secret);
 
         Assert.NotNull(evt);
         Assert.Equal("evt_client_custom", evt.Id);
@@ -217,7 +217,7 @@ public sealed class BachsWebhookTests
         var header = "t=123,v1=abc";
 
         Assert.Throws<BachsInvalidOperationException>(() =>
-            client.Webhooks.ValidateEvent(payload, header)
+            client.Webhooks.ValidateEvent(GetByte(payload), header)
         );
     }
 
@@ -260,12 +260,12 @@ public sealed class BachsWebhookTests
         var hmac = ComputeHmac(payload, timestamp, Secret);
         var header = $"t={timestamp},v1={hmac}";
 
-        var evt = validator.ValidateEvent(payload, header);
+        var evt = validator.ValidateEvent(GetByte(payload), header);
         Assert.NotNull(evt);
         Assert.Equal("evt_standalone", evt.Id);
-        Assert.True(validator.VerifySignature(payload, header));
+        Assert.True(validator.VerifySignature(GetByte(payload), header));
 
-        var tryValid = validator.TryValidateEvent(payload, header, out var parsed);
+        var tryValid = validator.TryValidateEvent(GetByte(payload), header, out var parsed);
         Assert.True(tryValid);
         Assert.NotNull(parsed);
     }
@@ -607,10 +607,12 @@ public sealed class BachsWebhookTests
         var hmac = ComputeHmac(payload, timestamp, Secret);
         var header = $"t={timestamp},v1={hmac}";
 
-        var success = validator.TryValidateTypedEvent(payload, header, out var typedEvent);
+        var success = validator.TryValidateTypedEvent(GetByte(payload), header, out var typedEvent);
 
         Assert.True(success);
         var expEvent = Assert.IsType<CheckoutExpiredEvent>(typedEvent);
         Assert.Equal("chk_expired_1", expEvent.Data.CheckoutId);
     }
+
+    private static byte[] GetByte(string payload) => Encoding.UTF8.GetBytes(payload);
 }
