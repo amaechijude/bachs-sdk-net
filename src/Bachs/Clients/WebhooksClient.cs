@@ -393,4 +393,22 @@ public sealed class WebhooksClient(IBachsClient bachsClient)
             toleranceSeconds,
             timestampHeader
         );
+
+    /// <inheritdoc />
+    public bool TryConstructTypedEvent(
+        byte[] payloadBytes,
+        string signatureHeader,
+        [NotNullWhen(true)] out BachsTypedEvent? typedEvent,
+        string? secret = null,
+        int toleranceSeconds = 300,
+        string? timestampHeader = null
+    ) =>
+        TryValidateTypedEvent(
+            payloadBytes,
+            signatureHeader,
+            out typedEvent,
+            secret,
+            toleranceSeconds,
+            timestampHeader
+        );
 }

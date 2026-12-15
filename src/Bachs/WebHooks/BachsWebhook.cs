@@ -94,7 +94,7 @@ public static class BachsWebhook
     {
         var parts = header.Split(',');
         long? timestamp = null;
-        var signatures = new List<string>();
+        var signatures = string.Empty;
 
         foreach (var part in parts)
         {
@@ -111,11 +111,11 @@ public static class BachsWebhook
             }
             else if (key == SignatureHeaderKey)
             {
-                signatures.Add(value);
+                signatures = value.Trim().ToLowerInvariant();
             }
         }
 
-        if (!timestamp.HasValue || signatures.Count == 0)
+        if (!timestamp.HasValue || string.IsNullOrWhiteSpace(signatures))
         {
             return false;
         }
@@ -130,19 +130,10 @@ public static class BachsWebhook
         var expectedHex = ComputeHmac(payloadBytes, timestamp.Value, secret);
         var expectedBytes = Encoding.UTF8.GetBytes(expectedHex);
 
-        foreach (var sig in signatures)
-        {
-            var sigBytes = Encoding.UTF8.GetBytes(sig.Trim().ToLowerInvariant());
-            if (
-                sigBytes.Length == expectedBytes.Length
-                && CryptographicOperations.FixedTimeEquals(sigBytes, expectedBytes)
-            )
-            {
-                return true;
-            }
-        }
+        var sigBytes = Encoding.UTF8.GetBytes(signatures);
 
-        return false;
+        return sigBytes.Length == expectedBytes.Length
+            && CryptographicOperations.FixedTimeEquals(sigBytes, expectedBytes);
     }
 
     private static bool VerifyV1Signature(
@@ -176,7 +167,7 @@ public static class BachsWebhook
 
         using var hmac = new HMACSHA256(secretBytes);
         var hash = hmac.ComputeHash(combinedBytes);
-        return Convert.ToHexString(hash).ToLowerInvariant();
+        return Convert.ToHexStringLower(hash);
     }
 
     /// <summary>

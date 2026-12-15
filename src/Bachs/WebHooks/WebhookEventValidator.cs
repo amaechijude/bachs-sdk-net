@@ -146,4 +146,47 @@ public sealed class WebhookEventValidator : IWebhookEventValidator
         typedEvent = null;
         return false;
     }
+
+    /// <inheritdoc />
+    public BachsWebhookEvent ConstructEvent(
+        byte[] payloadBytes,
+        string signatureHeader,
+        string? secret = null,
+        int toleranceSeconds = 300,
+        string? timestampHeader = null
+    ) => ValidateEvent(payloadBytes, signatureHeader, secret, toleranceSeconds, timestampHeader);
+
+    /// <inheritdoc />
+    public BachsTypedEvent ConstructTypedEvent(
+        byte[] payloadBytes,
+        string signatureHeader,
+        string? secret = null,
+        int toleranceSeconds = 300,
+        string? timestampHeader = null
+    ) =>
+        ValidateTypedEvent(
+            payloadBytes,
+            signatureHeader,
+            secret,
+            toleranceSeconds,
+            timestampHeader
+        );
+
+    /// <inheritdoc />
+    public bool TryConstructTypedEvent(
+        byte[] payloadBytes,
+        string signatureHeader,
+        [NotNullWhen(true)] out BachsTypedEvent? typedEvent,
+        string? secret = null,
+        int toleranceSeconds = 300,
+        string? timestampHeader = null
+    ) =>
+        TryValidateTypedEvent(
+            payloadBytes,
+            signatureHeader,
+            out typedEvent,
+            secret,
+            toleranceSeconds,
+            timestampHeader
+        );
 }
