@@ -34,10 +34,14 @@ public sealed class WebhookEventValidator : IWebhookEventValidator
     private string ResolveSecret(string? secret)
     {
         if (!string.IsNullOrWhiteSpace(secret))
+        {
             return secret;
+        }
 
         if (!string.IsNullOrWhiteSpace(_defaultSecret))
+        {
             return _defaultSecret;
+        }
 
         throw new BachsInvalidOperationException(
             "Webhook secret must be provided either via the method parameter or configured default secret."

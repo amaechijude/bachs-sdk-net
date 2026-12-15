@@ -12,8 +12,8 @@ namespace Bachs.WebHooks;
 public static class BachsWebhook
 {
     public const int DefaultToleranceSeconds = 300;
-    private const string TimestampHeaderKey = "t";
-    private const string SignatureHeaderKey = "v1";
+    private const string _timestampHeaderKey = "t";
+    private const string _signatureHeaderKey = "v1";
 
     /// <summary>
     /// Verifies the Bachs webhook signature header (supports both X-Bachs-Signature-V2 and X-Bachs-Signature).
@@ -94,28 +94,30 @@ public static class BachsWebhook
     {
         var parts = header.Split(',');
         long? timestamp = null;
-        var signatures = string.Empty;
+        List<string> signatures = [];
 
         foreach (var part in parts)
         {
             var kv = part.Split('=', 2);
             if (kv.Length != 2)
+            {
                 continue;
+            }
 
             var key = kv[0].Trim();
             var value = kv[1].Trim();
 
-            if (key == TimestampHeaderKey && long.TryParse(value, out var t))
+            if (key == _timestampHeaderKey && long.TryParse(value, out var t))
             {
                 timestamp = t;
             }
-            else if (key == SignatureHeaderKey)
+            else if (key == _signatureHeaderKey)
             {
-                signatures = value.Trim().ToLowerInvariant();
+                signatures.Add(value.Trim().ToLowerInvariant());
             }
         }
 
-        if (!timestamp.HasValue || string.IsNullOrWhiteSpace(signatures))
+        if (!timestamp.HasValue || signatures.Count == 0)
         {
             return false;
         }
@@ -130,10 +132,19 @@ public static class BachsWebhook
         var expectedHex = ComputeHmac(payloadBytes, timestamp.Value, secret);
         var expectedBytes = Encoding.UTF8.GetBytes(expectedHex);
 
-        var sigBytes = Encoding.UTF8.GetBytes(signatures);
+        foreach (var sig in signatures)
+        {
+            var sigBytes = Encoding.UTF8.GetBytes(sig);
 
-        return sigBytes.Length == expectedBytes.Length
-            && CryptographicOperations.FixedTimeEquals(sigBytes, expectedBytes);
+            if (
+                sigBytes.Length == expectedBytes.Length
+                && CryptographicOperations.FixedTimeEquals(sigBytes, expectedBytes)
+            )
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static bool VerifyV1Signature(
@@ -146,7 +157,9 @@ public static class BachsWebhook
     {
         var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         if (Math.Abs(now - timestamp) > toleranceSeconds)
+        {
             return false;
+        }
 
         var expectedHex = ComputeHmac(payloadBytes, timestamp, secret);
         var expectedBytes = Encoding.UTF8.GetBytes(expectedHex);

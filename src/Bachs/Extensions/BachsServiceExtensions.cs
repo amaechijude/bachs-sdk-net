@@ -147,10 +147,14 @@ public static class BachsServiceExtensions
     private static bool ShouldRetry(BachsClientOptions bachs, Outcome<HttpResponseMessage> outcome)
     {
         if (bachs.MaxRetries <= 0)
+        {
             return false;
+        }
 
         if (outcome.Exception is HttpRequestException or Polly.Timeout.TimeoutRejectedException)
+        {
             return true;
+        }
 
         if (
             outcome.Result is not { StatusCode: var status } response

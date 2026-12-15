@@ -247,9 +247,15 @@ public sealed class ListPayoutsOptions : BachsListRequestOptions
     {
         var parameters = base.ToQueryParameters();
         if (!string.IsNullOrWhiteSpace(DestinationId))
+        {
             parameters["destination_id"] = DestinationId;
+        }
+
         if (!string.IsNullOrWhiteSpace(Status))
+        {
             parameters["status"] = Status;
+        }
+
         return parameters;
     }
 }

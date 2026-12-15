@@ -53,7 +53,9 @@ public sealed record BachsWebhookEvent
     public T? GetData<T>()
     {
         if (Data.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null)
+        {
             return default;
+        }
 
         try
         {

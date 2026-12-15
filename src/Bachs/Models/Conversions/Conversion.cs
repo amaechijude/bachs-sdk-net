@@ -104,7 +104,10 @@ public sealed class ListConversionsOptions : BachsListRequestOptions
     {
         var parameters = base.ToQueryParameters();
         if (!string.IsNullOrWhiteSpace(Status))
+        {
             parameters["status"] = Status;
+        }
+
         return parameters;
     }
 }

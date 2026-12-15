@@ -22,8 +22,8 @@ public sealed class BachsClientOptions
     /// </summary>
     public const string DefaultSandboxBaseUrl = "https://sandbox-api.bachs.io";
 
-    private const string LiveKeyPrefix = "sk_live_";
-    private const string SandboxKeyPrefix = "sk_sandbox_";
+    private const string _liveKeyPrefix = "sk_live_";
+    private const string _sandboxKeyPrefix = "sk_sandbox_";
 
     // ------------------------------------------------------------------
     // Connection
@@ -160,13 +160,19 @@ public sealed class BachsClientOptions
     public BachsEnvironment GetEffectiveEnvironment()
     {
         if (Environment is { } explicitEnvironment)
+        {
             return explicitEnvironment;
+        }
 
         if (!string.IsNullOrWhiteSpace(BaseUrl))
+        {
             return BachsEnvironment.Custom;
+        }
 
-        if (ApiKey.StartsWith(LiveKeyPrefix, StringComparison.Ordinal))
+        if (ApiKey.StartsWith(_liveKeyPrefix, StringComparison.Ordinal))
+        {
             return BachsEnvironment.Live;
+        }
 
         // Sandbox key or unrecognized key: default to sandbox for safety.
         return BachsEnvironment.Sandbox;
@@ -183,7 +189,9 @@ public sealed class BachsClientOptions
     public Uri GetEffectiveBaseUrl()
     {
         if (!string.IsNullOrWhiteSpace(BaseUrl))
+        {
             return new Uri(BaseUrl.TrimEnd('/') + "/");
+        }
 
         return GetEffectiveEnvironment() switch
         {
@@ -212,10 +220,10 @@ public sealed class BachsClientOptions
 
         return requestOptions.ScopedApiKey switch
         {
-            string key when key.StartsWith(LiveKeyPrefix, StringComparison.Ordinal) => new Uri(
+            string key when key.StartsWith(_liveKeyPrefix, StringComparison.Ordinal) => new Uri(
                 DefaultProductionBaseUrl + "/"
             ),
-            string key when key.StartsWith(SandboxKeyPrefix, StringComparison.Ordinal) => new Uri(
+            string key when key.StartsWith(_sandboxKeyPrefix, StringComparison.Ordinal) => new Uri(
                 DefaultSandboxBaseUrl + "/"
             ),
             _ => throw new BachsInvalidOperationException("Invalid scoped API key."),
@@ -229,16 +237,20 @@ public sealed class BachsClientOptions
     public void Validate()
     {
         if (string.IsNullOrWhiteSpace(ApiKey))
+        {
             throw new BachsInvalidOperationException(
                 "A Bachs API key is required. Provide a secret key starting with 'sk_sandbox_' or 'sk_live_'."
             );
+        }
 
         ValidateEnvironment();
         ValidateTimeouts();
         ValidateRetries();
 
         if (EnableCircuitBreaker)
+        {
             ValidateCircuitBreaker();
+        }
     }
 
     private void ValidateEnvironment()
@@ -248,9 +260,11 @@ public sealed class BachsClientOptions
         if (environment == BachsEnvironment.Custom)
         {
             if (string.IsNullOrWhiteSpace(BaseUrl))
+            {
                 throw new BachsInvalidOperationException(
                     "BaseUrl is required when Environment is Custom."
                 );
+            }
         }
 
         if (!string.IsNullOrWhiteSpace(BaseUrl) && !Uri.TryCreate(BaseUrl, UriKind.Absolute, out _))
@@ -261,7 +275,7 @@ public sealed class BachsClientOptions
         // Guard against pointing a key at the wrong environment.
         if (
             environment == BachsEnvironment.Live
-            && !ApiKey.StartsWith(LiveKeyPrefix, StringComparison.Ordinal)
+            && !ApiKey.StartsWith(_liveKeyPrefix, StringComparison.Ordinal)
         )
         {
             throw new BachsInvalidOperationException(
@@ -271,7 +285,7 @@ public sealed class BachsClientOptions
 
         if (
             environment == BachsEnvironment.Sandbox
-            && !ApiKey.StartsWith(SandboxKeyPrefix, StringComparison.Ordinal)
+            && !ApiKey.StartsWith(_sandboxKeyPrefix, StringComparison.Ordinal)
         )
         {
             throw new BachsInvalidOperationException(
@@ -283,53 +297,73 @@ public sealed class BachsClientOptions
     private void ValidateTimeouts()
     {
         if (TotalRequestTimeout <= TimeSpan.Zero)
+        {
             throw new BachsInvalidOperationException(
                 "TotalRequestTimeout must be greater than zero."
             );
+        }
 
         if (AttemptTimeout <= TimeSpan.Zero)
+        {
             throw new BachsInvalidOperationException("AttemptTimeout must be greater than zero.");
+        }
 
         if (AttemptTimeout > TotalRequestTimeout)
+        {
             throw new BachsInvalidOperationException(
                 "AttemptTimeout cannot be greater than TotalRequestTimeout."
             );
+        }
     }
 
     private void ValidateRetries()
     {
         if (MaxRetries < 0)
+        {
             throw new BachsInvalidOperationException("MaxRetries cannot be negative.");
+        }
 
         if (RetryDelay < TimeSpan.Zero)
+        {
             throw new BachsInvalidOperationException("RetryDelay cannot be negative.");
+        }
 
         if (MaxRetryDelay < RetryDelay)
+        {
             throw new BachsInvalidOperationException(
                 "MaxRetryDelay cannot be less than RetryDelay."
             );
+        }
     }
 
     private void ValidateCircuitBreaker()
     {
         if (CircuitBreakerFailureRatio is <= 0 or > 1)
+        {
             throw new BachsInvalidOperationException(
                 "CircuitBreakerFailureRatio must be greater than zero and no greater than one."
             );
+        }
 
         if (CircuitBreakerMinimumThroughput <= 0)
+        {
             throw new BachsInvalidOperationException(
                 "CircuitBreakerMinimumThroughput must be greater than zero."
             );
+        }
 
         if (CircuitBreakerSamplingDuration <= TimeSpan.Zero)
+        {
             throw new BachsInvalidOperationException(
                 "CircuitBreakerSamplingDuration must be greater than zero."
             );
+        }
 
         if (CircuitBreakerBreakDuration <= TimeSpan.Zero)
+        {
             throw new BachsInvalidOperationException(
                 "CircuitBreakerBreakDuration must be greater than zero."
             );
+        }
     }
 }

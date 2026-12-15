@@ -15,18 +15,18 @@ namespace Bachs.Clients;
 /// </summary>
 public sealed class BachsClient : IBachsClient, IDisposable
 {
-    private static readonly string SdkVersion = typeof(BachsClient)
+    private static readonly string _sdkVersion = typeof(BachsClient)
         .Assembly.GetName()
         .Version?.ToString(3)
         ?? "1.0.0";
-    private const string IdempotencyKeyHeader = "Idempotency-Key";
-    private const string AccountIdHeader = "X-Account-Id";
+    private const string _idempotencyKeyHeader = "Idempotency-Key";
+    private const string _accountIdHeader = "X-Account-Id";
 
     /// <summary>
     /// Shared static HttpClient used for all standalone instances to prevent socket exhaustion.
     /// It is stateless and does not hold API keys or base addresses.
     /// </summary>
-    private static readonly HttpClient SharedHttpClient = CreateSharedHttpClient();
+    private static readonly HttpClient _sharedHttpClient = CreateSharedHttpClient();
 
     private readonly HttpClient _httpClient;
 
@@ -70,7 +70,7 @@ public sealed class BachsClient : IBachsClient, IDisposable
         options.Validate();
 
         Options = options;
-        _httpClient = SharedHttpClient;
+        _httpClient = _sharedHttpClient;
 
         CheckoutSessions = new CheckoutSessionsClient(this);
         Products = new ProductsClient(this);
@@ -144,10 +144,14 @@ public sealed class BachsClient : IBachsClient, IDisposable
         );
 
         if (!hasJsonAccept)
+        {
             headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        }
 
         if (headers.UserAgent is { Count: 0 })
-            headers.UserAgent.Add(new ProductInfoHeaderValue("Bachs.Net", SdkVersion));
+        {
+            headers.UserAgent.Add(new ProductInfoHeaderValue("Bachs.Net", _sdkVersion));
+        }
     }
 
     private Uri BuildRequestUri(string path, BachsRequestOptions? requestOptions) =>
@@ -244,8 +248,8 @@ public sealed class BachsClient : IBachsClient, IDisposable
         // 2. Idempotency Key
         if (!string.IsNullOrWhiteSpace(requestOptions?.IdempotencyKey))
         {
-            request.Headers.Remove(IdempotencyKeyHeader);
-            request.Headers.Add(IdempotencyKeyHeader, requestOptions.IdempotencyKey);
+            request.Headers.Remove(_idempotencyKeyHeader);
+            request.Headers.Add(_idempotencyKeyHeader, requestOptions.IdempotencyKey);
         }
         if (
             string.IsNullOrWhiteSpace(requestOptions?.IdempotencyKey)
@@ -253,21 +257,24 @@ public sealed class BachsClient : IBachsClient, IDisposable
             && request.Method != HttpMethod.Delete
         )
         {
-            request.Headers.Remove(IdempotencyKeyHeader);
-            request.Headers.Add(IdempotencyKeyHeader, Guid.NewGuid().ToString("N"));
+            request.Headers.Remove(_idempotencyKeyHeader);
+            request.Headers.Add(_idempotencyKeyHeader, Guid.NewGuid().ToString("N"));
         }
 
         // 3. Connected Account ID
         var accountId = requestOptions?.AccountId ?? Options.AccountId;
         if (!string.IsNullOrWhiteSpace(accountId))
         {
-            request.Headers.Remove(AccountIdHeader);
-            request.Headers.Add(AccountIdHeader, accountId);
+            request.Headers.Remove(_accountIdHeader);
+            request.Headers.Add(_accountIdHeader, accountId);
         }
 
         // 4. Custom headers
         if (requestOptions?.CustomHeaders is not { Count: > 0 })
+        {
             return;
+        }
+
         foreach (var (headerKey, headerVal) in requestOptions.CustomHeaders)
         {
             request.Headers.Remove(headerKey);

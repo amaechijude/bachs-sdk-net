@@ -78,26 +78,34 @@ public sealed class ProductCartCheckoutRequestBuilder
     public override CreateCheckoutSessionRequest Build()
     {
         if (_productCart is { Count: 0 })
+        {
             throw new BachsInvalidOperationException(
                 "A product cart checkout session requires at least one product cart item."
             );
+        }
 
         if (_productCart is { Count: > 20 })
+        {
             throw new BachsInvalidOperationException(
                 "A product cart checkout session cannot contain more than 20 items."
             );
+        }
 
         foreach (var item in _productCart)
         {
             if (string.IsNullOrWhiteSpace(item.ProductId))
+            {
                 throw new BachsInvalidOperationException(
                     "Each cart item must specify a valid ProductId."
                 );
+            }
 
             if (item.Quantity < 1)
+            {
                 throw new BachsInvalidOperationException(
                     $"Cart item '{item.ProductId}' must have a quantity of at least 1."
                 );
+            }
         }
 
         return new CreateCheckoutSessionRequest

@@ -88,9 +88,11 @@ public sealed class RawPricingCheckoutRequestBuilder
     public override CreateCheckoutSessionRequest Build()
     {
         if (_pricing is null)
+        {
             throw new BachsInvalidOperationException(
                 "A raw pricing checkout session requires pricing configuration."
             );
+        }
 
         return new CreateCheckoutSessionRequest
         {

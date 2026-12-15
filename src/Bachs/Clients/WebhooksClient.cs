@@ -135,10 +135,14 @@ public sealed class WebhooksClient(IBachsClient bachsClient)
     private string ResolveSecret(string? secret)
     {
         if (!string.IsNullOrWhiteSpace(secret))
+        {
             return secret;
+        }
 
         if (!string.IsNullOrWhiteSpace(BachsClient.Options.WebhookSecret))
+        {
             return BachsClient.Options.WebhookSecret;
+        }
 
         throw new BachsInvalidOperationException(
             "Webhook secret must be provided either via the method parameter or configured in BachsClientOptions.WebhookSecret."

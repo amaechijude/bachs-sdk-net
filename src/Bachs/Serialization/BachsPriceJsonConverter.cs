@@ -14,13 +14,17 @@ public sealed class BachsPriceJsonConverter : JsonConverter<BachsPrice>
     )
     {
         if (reader.TokenType == JsonTokenType.Number)
+        {
             return new BachsPrice(reader.GetDecimal());
+        }
 
         if (reader.TokenType == JsonTokenType.String)
         {
             var str = reader.GetString();
             if (string.IsNullOrWhiteSpace(str))
+            {
                 return default;
+            }
 
             if (
                 decimal.TryParse(
@@ -30,7 +34,9 @@ public sealed class BachsPriceJsonConverter : JsonConverter<BachsPrice>
                     out var v
                 )
             )
+            {
                 return new BachsPrice(v);
+            }
 
             throw new JsonException($"Unable to parse '{str}' as Price.");
         }
