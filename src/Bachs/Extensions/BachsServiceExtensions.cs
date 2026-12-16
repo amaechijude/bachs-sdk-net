@@ -47,7 +47,6 @@ public static class BachsServiceExtensions
             new(sp.GetRequiredService<IOptions<BachsClientOptions>>().Value)
         );
         return RegisterClientCore(services);
-        ;
     }
 
     /// <summary>

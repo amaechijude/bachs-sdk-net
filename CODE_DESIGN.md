@@ -412,13 +412,17 @@ makes `BachsResponse<T>` a clean value carrier.
 ### 3.12 Dual webhook API (static helper + DI-friendly instance)
 
 - `BachsWebhook` — static helper: `VerifySignature`, `ConstructEvent`, `ValidateEvent`,
-  `ValidateTypedEvent`, and non-throwing `TryValidate*` variants.
-- `WebhookEventValidator` — instance class implementing `IWebhookEventValidator` and
-  alias `IWebhookValidator`; can pull a default secret from `IOptions<BachsClientOptions>`
-  and resolves the secret per call.
+  `ValidateTypedEvent`, and non-throwing `TryValidate*` variants. Takes an explicit
+  secret on every call.
+- `WebhookEventValidator` — standalone instance class implementing `IWebhookEventValidator`.
+  It never makes HTTP calls, pulls an optional default secret from
+  `IOptions<BachsClientOptions>` when registered by `AddBachsClient(...)`, and resolves
+  the secret per call. Registered as a singleton.
 
 **Why:** the static form is convenient in minimal APIs / cloud functions; the instance
-form fits DI and testability. Both share the same core verification logic.
+form fits DI and testability. Both share the same core verification logic. Injecting
+`IWebhookEventValidator` instead of `IWebhooksClient` for validation-only handlers avoids
+constructing an `HttpClient` and its resilience pipeline.
 
 **Where:** `WebHooks/BachsWebhook.cs`, `WebHooks/WebhookEventValidator.cs`,
 `WebHooks/IWebhookEventValidator.cs`.

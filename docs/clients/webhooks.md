@@ -7,6 +7,7 @@
 - [Usage Examples](#usage-examples)
 - [Cryptographic Signature Verification](#cryptographic-signature-verification)
 - [Validation Entry Points](#validation-entry-points)
+- [Migrating from IWebhooksClient to IWebhookEventValidator](#migrating-from-iwebhooksclient-to-iwebhookeventvalidator)
 - [Secret Resolution](#secret-resolution)
 - [Signature Formats](#signature-formats)
 - [Minimal API Implementation (payload bytes)](#minimal-api-implementation-payload-bytes)
@@ -23,11 +24,11 @@ The Webhooks client allows programmatic registration and management of webhook d
 
 In addition to the client, the SDK provides the static [`BachsWebhook`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/WebHooks/BachsWebhook.cs) class for cryptographic signature verification.
 
-- **Interface**: [`IWebhooksClient`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Clients/IWebhooksClient.cs) (implements [`IWebhookEventValidator`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/WebHooks/IWebhookEventValidator.cs) and its alias `IWebhookValidator`)
+- **Interface**: [`IWebhooksClient`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Clients/IWebhooksClient.cs) (implements [`IWebhookEventValidator`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/WebHooks/IWebhookEventValidator.cs))
 - **Implementation**: [`WebhooksClient`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Clients/WebhooksClient.cs)
 - **Property**: `client.Webhooks`
 - **Standalone validator**: [`WebhookEventValidator`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/WebHooks/WebhookEventValidator.cs) — the same validation surface without an API client, backed by a configured default secret.
-- **DI Service**: `services.AddBachsClient(...)` registers `IWebhooksClient`, `IWebhookEventValidator`, and `IWebhookValidator` as transient services (the latter two resolve to the webhooks client).
+- **DI services**: `services.AddBachsClient(...)` registers `IWebhooksClient` as a transient typed `HttpClient` sub-client, and registers `IWebhookEventValidator` as a **singleton `WebhookEventValidator`** that never makes HTTP calls.
 
 > **Handling responses:** Every client method returns `BachsResponse<T>` and returns (rather than throws) on API errors (4xx/5xx). Always check `response.IsSuccessStatusCode` first: on **failure**, inspect `response.Error`/`response.StatusCode` and handle it (log it, retry, or surface it to the caller); on **success**, read the parsed payload from `response.Data`. Transport, timeout, circuit-breaker, and serialization failures still throw typed `Bachs.Exceptions` — see [Response Handling](../README.md#response-handling).
 
@@ -42,6 +43,9 @@ In addition to the client, the SDK provides the static [`BachsWebhook`](https://
 | [`ValidateEvent`](#cryptographic-signature-verification) | - | Local | Validates signature, verifies timestamp tolerance, and parses incoming raw webhook event. |
 | [`TryValidateEvent`](#cryptographic-signature-verification) | - | Local | Safely validates an incoming raw webhook delivery without throwing exceptions. |
 | [`VerifySignature`](#cryptographic-signature-verification) | - | Local | Cryptographically verifies the webhook signature header against payload. |
+| [`ConstructEvent`](#cryptographic-signature-verification) | - | Local | Verifies the signature and constructs a raw `BachsWebhookEvent`. |
+| [`ConstructTypedEvent`](#cryptographic-signature-verification) | - | Local | Verifies the signature and constructs a strongly-typed `BachsTypedEvent`. |
+| [`TryConstructTypedEvent`](#cryptographic-signature-verification) | - | Local | Non-throwing variant of `ConstructTypedEvent`. |
 | [`CreateEndpointAsync`](#1-create-a-webhook-endpoint) | `POST` | `/v1/webhooks/endpoints` | Registers a new HTTPS destination endpoint and generates a signing secret. |
 | [`GetEndpointAsync`](#2-retrieve-an-endpoint) | `GET` | `/v1/webhooks/endpoints/{endpointId}` | Retrieves endpoint details and subscribed topics. |
 | [`ListEndpointsAsync`](#3-list-endpoints) | `GET` | `/v1/webhooks/endpoints` | Lists all configured webhook destinations. |
@@ -183,38 +187,37 @@ foreach (var evt in events.Items)
 
 ## Cryptographic Signature Verification
 
-Every validation method shares the same parameter shape (instance APIs make `secret` optional; the static `BachsWebhook` requires it):
+Every validation method uses raw request-body bytes (instance APIs make `secret` optional; the static `BachsWebhook` requires it):
 
 ```csharp
-// String payload:
-ValidateEvent(payload, signatureHeader, secret = null, toleranceSeconds = 300, timestampHeader = null)
-// Raw bytes (preferred, avoids re-encoding the body):
-ValidateEvent(payloadBytes, signatureHeader, secret = null, toleranceSeconds = 300, timestampHeader = null)
+ValidateEvent(byte[] payloadBytes, string signatureHeader, string? secret = null,
+    int toleranceSeconds = 300, string? timestampHeader = null)
 ```
 
 - `signatureHeader` comes from `X-Bachs-Signature-V2` (preferred) or `X-Bachs-Signature` (legacy V1).
 - `timestampHeader` is only needed for V1 signatures, where the Unix timestamp travels in `X-Bachs-Timestamp`. V2 headers (`t=<unix>,v1=<hex>`) carry their own timestamp, so it can be left `null`.
 - `toleranceSeconds` is the anti-replay window; it defaults to `BachsWebhook.DefaultToleranceSeconds` (300 seconds / 5 minutes). Deliveries outside the window fail validation.
-- **Prefer the `byte[] payloadBytes` overloads.** They take the raw request body as-is and guarantee the signed bytes are never re-encoded or re-serialized.
+- **Always pass `byte[] payloadBytes`.** Reading the body as bytes guarantees the signed bytes are never re-encoded or re-serialized. Read it with `await request.Body.CopyToAsync(ms)` and `ms.ToArray()` as shown in the examples below.
 
 ### Validation Entry Points
 
-You can validate incoming webhook deliveries in three ways:
+You can validate incoming webhook deliveries in four ways. Every entry point takes `byte[] payloadBytes`:
 
-| Entry point | When to use |
-|---|---|
-| [`IWebhooksClient` / `IWebhookEventValidator`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Clients/IWebhooksClient.cs) | Recommended in ASP.NET Core: injected, resolves the secret from `BachsClientOptions.WebhookSecret`. |
-| [`WebhookEventValidator`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/WebHooks/WebhookEventValidator.cs) | Standalone (no API client) validation, e.g. in a worker or test harness, with a default secret configured up front. |
-| Static [`BachsWebhook`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/WebHooks/BachsWebhook.cs) | Fully explicit: the secret is a required parameter on every call. |
+| Entry point | HTTP client? | When to use |
+|---|---|---|
+| [`IWebhookEventValidator`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/WebHooks/IWebhookEventValidator.cs) (DI singleton) | **No** | Recommended for validation-only handlers in ASP.NET Core. Resolves the secret from `BachsClientOptions.WebhookSecret`. |
+| [`WebhookEventValidator`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/WebHooks/WebhookEventValidator.cs) | **No** | Standalone validation, e.g. in a worker or test harness, constructed with a secret from `IConfiguration`. |
+| Static [`BachsWebhook`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/WebHooks/BachsWebhook.cs) | **No** | Fully explicit: the secret is a required parameter on every call. |
+| [`IWebhooksClient`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Clients/IWebhooksClient.cs) | **Yes** (typed `HttpClient`) | Only when you also manage endpoints, rotate secrets, or inspect deliveries. It implements `IWebhookEventValidator`, so validation calls are identical. |
 
-The instance entry points expose the same members: `ValidateEvent`, `TryValidateEvent`, `VerifySignature`, `ValidateTypedEvent`, and `TryValidateTypedEvent`.
+The instance entry points expose the same members: `ValidateEvent`, `ConstructEvent`, `TryValidateEvent`, `VerifySignature`, `ValidateTypedEvent`, `ConstructTypedEvent`, `TryValidateTypedEvent`, and `TryConstructTypedEvent`. See [Migrating from `IWebhooksClient` to `IWebhookEventValidator`](#migrating-from-iwebhooksclient-to-iwebhookeventvalidator) for a drop-in replacement.
 
 #### Secret resolution
 
-`IWebhooksClient` and `WebhookEventValidator` resolve the signing secret in this order:
+`IWebhooksClient`, the DI-registered `IWebhookEventValidator`, and `WebhookEventValidator` resolve the signing secret in this order:
 
 1. The `secret` argument, when it is a non-empty string.
-2. The configured default: `BachsClientOptions.WebhookSecret` for `IWebhooksClient`, or the secret passed to `new WebhookEventValidator(secret)` / `new WebhookEventValidator(options)`.
+2. The configured default: `BachsClientOptions.WebhookSecret` (loaded from `IConfiguration`) for DI-registered services, or the secret passed to `new WebhookEventValidator(secret)` / `new WebhookEventValidator(options)`.
 3. Otherwise the throwing methods (`ValidateEvent`, `ValidateTypedEvent`, `VerifySignature`) throw **`BachsInvalidOperationException`**, and the `Try*` methods return `false` with a `null` out value.
 
 Once a secret is resolved, the throwing methods (`ValidateEvent`, `ValidateTypedEvent`) throw **`BachsException`** when the signature does not match, the timestamp is outside the tolerance window, or the payload cannot be deserialized. `VerifySignature` never throws for a bad signature — it simply returns `false` — and every `Try*` method returns `false` instead of throwing.
@@ -224,9 +227,9 @@ Once a secret is resolved, the throwing methods (`ValidateEvent`, `ValidateTyped
 - **V2 (preferred)**: `X-Bachs-Signature-V2: t=<unix-timestamp>,v1=<hex-hmac>`, where the HMAC-SHA256 signs `"<timestamp>.<raw-body>"` with your signing secret. Several `v1=` values may be present (during zero-downtime secret rotation) — the delivery passes if any matches. The expected digest is emitted as lowercase hex and compared with a constant-time comparison, so send lowercase hex. The header timestamp is checked against `toleranceSeconds` before the HMAC is computed.
 - **V1 (legacy)**: `X-Bachs-Signature: <hex-hmac>` plus `X-Bachs-Timestamp: <unix-timestamp>`; the same `"<timestamp>.<raw-body>"` scheme applies. Supply both headers, otherwise verification returns `false`.
 
-### Validating via `IWebhooksClient` (Recommended in ASP.NET Core)
+### Validating via DI (`IWebhookEventValidator`)
 
-Configure `WebhookSecret` in client options:
+Load the secret from `IConfiguration` into client options at startup:
 
 ```csharp
 builder.Services.AddBachsClient(options =>
@@ -236,7 +239,74 @@ builder.Services.AddBachsClient(options =>
 });
 ```
 
-Then inject `IWebhooksClient` (or `IWebhookEventValidator`) directly into your webhook handler.
+Then inject `IWebhookEventValidator` directly into your webhook handler. The DI registration is a singleton `WebhookEventValidator` that never makes HTTP calls, so validation does not create an `HttpClient`.
+
+### Migrating from `IWebhooksClient` to `IWebhookEventValidator`
+
+If a handler **only validates webhooks**, change the injected type from `IWebhooksClient` to `IWebhookEventValidator`. `IWebhooksClient : IWebhookEventValidator`, so the validation calls are identical — only the injected type changes. The benefit is that `IWebhooksClient` resolves a typed `HttpClient` (including its resilience handlers) for every resolution, while `IWebhookEventValidator` is a singleton with no HTTP client at all. The signature-verification logic is the same static engine either way; what you gain is avoiding the HTTP client and pipeline construction.
+
+Before:
+
+```csharp
+app.MapPost("/webhooks/bachs", async (HttpRequest request, IWebhooksClient webhooks) =>
+{
+    using var ms = new MemoryStream();
+    await request.Body.CopyToAsync(ms);
+    var payloadBytes = ms.ToArray();
+
+    var signature = request.Headers.TryGetValue("X-Bachs-Signature-V2", out var v2)
+        ? v2.ToString()
+        : request.Headers["X-Bachs-Signature"].ToString();
+    var timestamp = request.Headers["X-Bachs-Timestamp"].ToString(); // V1 only
+
+    if (!webhooks.TryValidateTypedEvent(
+            payloadBytes, signature, out var typedEvent,
+            timestampHeader: timestamp))
+    {
+        return Results.BadRequest(new { error = "Invalid webhook signature or payload." });
+    }
+
+    return Results.Ok(new { type = typedEvent.Type });
+});
+```
+
+After — only the injected type changes:
+
+```csharp
+app.MapPost("/webhooks/bachs", async (HttpRequest request, IWebhookEventValidator validator) =>
+{
+    using var ms = new MemoryStream();
+    await request.Body.CopyToAsync(ms);
+    var payloadBytes = ms.ToArray();
+
+    var signature = request.Headers.TryGetValue("X-Bachs-Signature-V2", out var v2)
+        ? v2.ToString()
+        : request.Headers["X-Bachs-Signature"].ToString();
+    var timestamp = request.Headers["X-Bachs-Timestamp"].ToString(); // V1 only
+
+    if (!validator.TryValidateTypedEvent(
+            payloadBytes, signature, out var typedEvent,
+            timestampHeader: timestamp))
+    {
+        return Results.BadRequest(new { error = "Invalid webhook signature or payload." });
+    }
+
+    return Results.Ok(new { type = typedEvent.Type });
+});
+```
+
+For controllers, the same one-line change applies in the constructor:
+
+```csharp
+private readonly IWebhookEventValidator _validator;
+
+public BachsWebhookController(IWebhookEventValidator validator)
+{
+    _validator = validator;
+}
+```
+
+Keep `IWebhooksClient` where you call endpoint-management methods (`CreateEndpointAsync`, `RotateSecretAsync`, `ListEventsAsync`, etc.). A handler that needs both can inject both services.
 
 ### Webhook Processing Flow
 
@@ -278,11 +348,12 @@ app.MapPost("/webhooks/bachs", async (HttpRequest request, IWebhooksClient webho
         ? v2.ToString()
         : request.Headers["X-Bachs-Signature"].ToString();
 
+    // X-Bachs-Timestamp is only needed for legacy V1 signatures; V2 carries its own timestamp.
     var timestamp = request.Headers["X-Bachs-Timestamp"].ToString();
 
-    if (string.IsNullOrWhiteSpace(signature) || string.IsNullOrWhiteSpace(timestamp))
+    if (string.IsNullOrWhiteSpace(signature))
     {
-        return Results.BadRequest(new { error = "Missing webhook signature or timestamp." });
+        return Results.BadRequest(new { error = "Missing webhook signature." });
     }
 
     // Non-throwing validation: invalid signatures, stale timestamps, missing secrets,
@@ -340,13 +411,13 @@ public sealed class BachsWebhookController : ControllerBase
             ? v2.ToString()
             : Request.Headers["X-Bachs-Signature"].ToString();
 
+        // X-Bachs-Timestamp is only needed for legacy V1 signatures.
         var timestamp = Request.Headers["X-Bachs-Timestamp"].ToString();
 
-     if (string.IsNullOrWhiteSpace(signature) || string.IsNullOrWhiteSpace(timestamp))
-    {
-        return BadRequest(new { error = "Missing webhook signature or timestamp." });
-    }
-
+        if (string.IsNullOrWhiteSpace(signature))
+        {
+            return BadRequest(new { error = "Missing webhook signature." });
+        }
 
         if (!_webhooks.TryValidateTypedEvent(
                 payloadBytes,
@@ -524,14 +595,15 @@ builder.Services.AddHostedService<WebhookProcessingService>();
 
 ### Validating via Standalone `WebhookEventValidator`
 
-Use this when you need signature validation without an API client (the validator never makes HTTP calls):
+Use this when you need signature validation without an API client (the validator never makes HTTP calls). Read the secret from `IConfiguration`:
 
 ```csharp
-using Bachs.Common;
 using Bachs.WebHooks;
 
-// Secret configured up front (or from BachsClientOptions.WebhookSecret):
-var validator = new WebhookEventValidator(config["Bachs:WebhookSecret"]!);
+var secret = config["Bachs:WebhookSecret"]
+    ?? throw new InvalidOperationException("Bachs:WebhookSecret is not configured.");
+
+var validator = new WebhookEventValidator(secret);
 // new WebhookEventValidator() + a per-call `secret:` argument also works.
 
 if (validator.TryValidateTypedEvent(payloadBytes, signature, out var typedEvent,
@@ -551,16 +623,19 @@ var rawEvent = validator.ValidateEvent(payloadBytes, signature);
 
 ### Validating via Static `BachsWebhook`
 
-The static API takes an explicit secret on every call:
+The static API takes an explicit secret on every call. Read it from `IConfiguration` and always pass raw `byte[]` payloads:
 
 ```csharp
 using Bachs.WebHooks;
+
+var secret = config["Bachs:WebhookSecret"]
+    ?? throw new InvalidOperationException("Bachs:WebhookSecret is not configured.");
 
 // Strongly-typed event validation:
 var typedEvent = BachsWebhook.ValidateTypedEvent(
     payloadBytes,
     signature,
-    config["Bachs:WebhookSecret"]!,
+    secret,
     toleranceSeconds: 300,
     timestampHeader: timestamp
 );
@@ -569,7 +644,7 @@ var typedEvent = BachsWebhook.ValidateTypedEvent(
 BachsWebhook.TryValidateTypedEvent(
     payloadBytes,
     signature,
-    config["Bachs:WebhookSecret"]!,
+    secret,
     out var maybeEvent
 );
 
@@ -577,11 +652,11 @@ BachsWebhook.TryValidateTypedEvent(
 bool ok = BachsWebhook.VerifySignature(
     payloadBytes,
     signature,
-    config["Bachs:WebhookSecret"]!
+    secret
 );
 
 // Or switch directly on raw event using event constants:
-var rawEvent = BachsWebhook.ValidateEvent(payloadBytes, signature, config["Bachs:WebhookSecret"]!, timestampHeader: timestamp);
+var rawEvent = BachsWebhook.ValidateEvent(payloadBytes, signature, secret, timestampHeader: timestamp);
 switch (rawEvent.Type)
 {
     case BachsEventTypes.CollectionSucceeded:

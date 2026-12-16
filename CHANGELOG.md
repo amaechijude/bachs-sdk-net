@@ -2,6 +2,18 @@
 
 Notable changes to Bachs.Sdk are recorded here.
 
+## [2.0.1] - 2026-12-16
+
+### Changed
+
+- `AddBachsClient(...)` now registers `IWebhookEventValidator` as a singleton, standalone `WebhookEventValidator` instead of a transient that resolves through `IWebhooksClient`. Injecting the validator for signature validation no longer creates an `HttpClient` or its resilience pipeline. Handlers that only validate webhooks can change their injected type from `IWebhooksClient` to `IWebhookEventValidator` without changing any validation calls.
+- The `IWebhookEventValidator` / `WebhookEventValidator` validation surface uses raw `byte[]` payloads and adds `ConstructEvent`, `ConstructTypedEvent`, and `TryConstructTypedEvent`; `IWebhooksClient` still implements the same interface.
+- Verify V2 signatures in a single pass and emit the expected digest as lowercase hex for constant-time comparison. Deserialize webhook payloads directly from bytes without re-encoding the body.
+
+### Documentation
+
+- Documented the standalone validator, the static `BachsWebhook` helper, `IConfiguration`-sourced secrets, and the migration path away from `IWebhooksClient`. All examples use raw request-body bytes.
+
 ## [2.0.0] - 2026-11-13
 
 ### Breaking changes
