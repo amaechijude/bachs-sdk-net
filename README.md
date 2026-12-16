@@ -4,9 +4,9 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-## Version 2.0.0
+## Version 2.0.1
 
-Version 2.0.0 drops the .NET 8 and .NET 9 targets and supports .NET 10 and .NET 11. This is a major version because consumers on the dropped frameworks cannot use this release. See the [changelog](CHANGELOG.md) for all changes.
+Version 2.0.1 targets .NET 10 and .NET 11 (the .NET 8 and .NET 9 targets were dropped in 2.0.0). This patch adds standalone webhook validation: `IWebhookEventValidator` is registered as a singleton that never creates an `HttpClient`, so handlers that only validate webhooks can switch from `IWebhooksClient` without changing their validation calls. Validation uses raw `byte[]` payloads throughout. See the [migration guide](docs/clients/webhooks.md#migrating-from-iwebhooksclient-to-iwebhookeventvalidator) and the [changelog](CHANGELOG.md) for details.
 
 ## Disclaimer
 
@@ -44,14 +44,16 @@ Issues related to the SDK should be reported in this repository, not to Bachs su
 Install the package via NuGet CLI:
 
 ```bash
-dotnet add package Bachs.Sdk
+dotnet add package Bachs.Sdk --version 2.0.1
 ```
 
 Or via Package Manager Console in Visual Studio:
 
 ```powershell
-Install-Package Bachs.Sdk
+Install-Package Bachs.Sdk -Version 2.0.1
 ```
+
+Omit the version flag to install the latest published release.
 
 ---
 
