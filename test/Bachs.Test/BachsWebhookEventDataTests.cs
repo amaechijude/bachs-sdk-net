@@ -8,6 +8,34 @@ namespace Bachs.Test;
 public sealed class BachsWebhookEventDataTests
 {
     [Fact]
+    public void BalanceAlertTriggered_Deserializes_Correctly()
+    {
+        var json = """
+            {
+              "id": "evt_3c4d5e6f7g8h9i0j",
+              "type": "balance_alert.triggered",
+              "created_at": "2026-12-11T09:14:02.118000+00:00",
+              "organization_id": "acct_3Wq8ZfT1yHnJ5sVe",
+              "data": {
+                "currency": "NGN",
+                "available_balance": "40000.00",
+                "threshold": "50000.00"
+              }
+            }
+            """;
+
+        var evt = BachsJsonSerializer.Deserialize<BachsWebhookEvent>(json);
+        Assert.NotNull(evt);
+
+        var typedEvent = evt.ToTypedEvent();
+        var alertEvent = Assert.IsType<BalanceAlertTriggeredEvent>(typedEvent);
+        Assert.Equal(BachsEventTypes.BalanceAlertTriggered, alertEvent.Type);
+        Assert.Equal(BachsCurrency.NGN, alertEvent.Data.Currency);
+        Assert.Equal(40000m, alertEvent.Data.AvailableBalance.Value);
+        Assert.Equal(50000m, alertEvent.Data.Threshold.Value);
+    }
+
+    [Fact]
     public void CheckoutCompleted_Deserializes_Correctly()
     {
         var json = """

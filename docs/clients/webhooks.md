@@ -76,6 +76,7 @@ var response = await client.Webhooks.CreateEndpointAsync(new CreateWebhookEndpoi
         "checkout.completed",
         "customer.subscription.created",
         "customer.subscription.updated",
+        "balance_alert.triggered",
         "refund.succeeded"
     }
 });
@@ -510,6 +511,9 @@ app.MapPost("/webhooks/bachs", async (HttpRequest request, IWebhooksClient webho
     {
         case CollectionSucceededEvent paymentEvent:
             // Fulfill order using paymentEvent.Data
+            break;
+        case BalanceAlertTriggeredEvent alertEvent:
+            // Alert at alertEvent.Data.AvailableBalance for alertEvent.Data.Currency
             break;
         case CheckoutCompletedEvent checkoutEvent:
             // Handle checkout completed

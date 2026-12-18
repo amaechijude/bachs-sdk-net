@@ -173,6 +173,13 @@ public sealed record CapabilityUpdatedEvent : BachsTypedEvent<CapabilityUpdatedE
 public sealed record TransferCreatedEvent : BachsTypedEvent<TransferEventData>;
 
 // ---------------------------------------------------------
+// Balance Events
+// ---------------------------------------------------------
+
+/// <summary>Fired when an available balance drops below its configured threshold.</summary>
+public sealed record BalanceAlertTriggeredEvent : BachsTypedEvent<BalanceAlertEventData>;
+
+// ---------------------------------------------------------
 // Unknown / Forward-Compatibility Fallback Event
 // ---------------------------------------------------------
 
