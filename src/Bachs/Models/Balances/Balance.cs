@@ -62,4 +62,23 @@ public sealed record BalanceSettings
 
     [JsonPropertyName("default_destination_id")]
     public string? DefaultDestinationId { get; init; }
+
+    /// <summary>
+    /// Low-balance alert thresholds keyed by ISO 4217 currency code.
+    /// Set a currency's value to <see langword="null"/> to turn off its alert.
+    /// </summary>
+    [JsonPropertyName("low_balance_alert_by_currency")]
+    public IReadOnlyDictionary<string, BalanceAlertThreshold?>? LowBalanceAlertByCurrency { get; init; }
+}
+
+/// <summary>
+/// Low-balance alert threshold for a currency.
+/// </summary>
+public sealed record BalanceAlertThreshold
+{
+    /// <summary>
+    /// Available balance amount below which an alert is triggered.
+    /// </summary>
+    [JsonPropertyName("threshold")]
+    public BachsPrice Threshold { get; init; }
 }

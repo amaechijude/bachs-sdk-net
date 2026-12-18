@@ -92,6 +92,7 @@ Console.WriteLine($"Default Destination: {settings.DefaultDestinationId}");
 ### 3. Update Balance Settings
 
 ```csharp
+using Bachs.Common;
 using Bachs.Models.Balances;
 
 var response = await client.Balances.UpdateSettingsAsync(new BalanceSettings
@@ -111,6 +112,33 @@ var updated = response.Data;
 Console.WriteLine($"Updated Schedule to: {updated.PayoutSchedule}");
 ```
 
+### Low balance alerts
+
+Set one available-balance threshold per currency. The amount is represented by
+`BachsPrice` and serialized as a decimal string, never as minor units. Updating
+one currency leaves other currency alerts unchanged; set a currency's value to
+`null` to turn its alert off. Use an API key with `balance:write` permission to
+change alerts and `balance:read` to retrieve them.
+
+```csharp
+using Bachs.Models.Balances;
+
+var response = await client.Balances.UpdateSettingsAsync(new BalanceSettings
+{
+    LowBalanceAlertByCurrency = new Dictionary<string, BalanceAlertThreshold?>
+    {
+        ["NGN"] = new() { Threshold = 50000.00m },
+        ["USD"] = null // Turn off the USD alert.
+    }
+}, new BachsRequestOptions());
+```
+
+Read configured thresholds from `BalanceSettings.LowBalanceAlertByCurrency`.
+Currencies without an alert are absent from the returned dictionary. Alerts are
+available in the dashboard and API, and can also produce a
+`balance_alert.triggered` webhook; use that webhook as the source of truth for
+fulfilment or other follow-up actions.
+
 ---
 
 ## Models
@@ -128,3 +156,7 @@ Console.WriteLine($"Updated Schedule to: {updated.PayoutSchedule}");
 ### [`BalanceSettings`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Models/Balances/Balance.cs)
 - `PayoutSchedule` (`string?`): Automation cadence (`manual`, `daily`, `weekly`, `monthly`).
 - `DefaultDestinationId` (`string?`): The target [`PayoutDestination`](payouts.md#payout-destinations-client) ID for automatic sweep withdrawals.
+- `LowBalanceAlertByCurrency` (`IReadOnlyDictionary<string, BalanceAlertThreshold?>?`): Optional thresholds by currency; use a `null` value to disable an alert.
+
+### [`BalanceAlertThreshold`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Models/Balances/Balance.cs)
+- `Threshold` (`BachsPrice`): Available-balance threshold below which an alert is triggered.
