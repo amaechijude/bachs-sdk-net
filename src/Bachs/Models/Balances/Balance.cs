@@ -68,7 +68,10 @@ public sealed record BalanceSettings
     /// Set a currency's value to <see langword="null"/> to turn off its alert.
     /// </summary>
     [JsonPropertyName("low_balance_alert_by_currency")]
-    public IReadOnlyDictionary<string, BalanceAlertThreshold?>? LowBalanceAlertByCurrency { get; init; }
+    public IReadOnlyDictionary<
+        string,
+        BalanceAlertThreshold?
+    >? LowBalanceAlertByCurrency { get; init; }
 }
 
 /// <summary>
