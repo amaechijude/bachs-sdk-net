@@ -54,12 +54,14 @@ public class BachsApiException(
     /// </summary>
     public string? RawResponse { get; } = rawResponse;
 
-    private static string FormatMessage(HttpStatusCode statusCode, string errorCode, string detail)
-    {
-        return !string.IsNullOrWhiteSpace(errorCode)
+    private static string FormatMessage(
+        HttpStatusCode statusCode,
+        string errorCode,
+        string detail
+    ) =>
+        !string.IsNullOrWhiteSpace(errorCode)
             ? $"Bachs API error ({(int)statusCode} {statusCode}) [{errorCode}]: {detail}"
             : $"Bachs API error ({(int)statusCode} {statusCode}): {detail}";
-    }
 
     /// <summary>
     /// Creates the most specific <see cref="BachsApiException"/> subtype for the given HTTP status and error details.

@@ -14,15 +14,12 @@ public sealed class AccountsClient(IBachsClient bachsClient)
         CreateAccountRequest request,
         BachsRequestOptions requestOptions,
         CancellationToken cancellationToken = default
-    )
-    {
-        return BachsClient.PostAsync<CreateAccountRequest, Account>(
+    ) => BachsClient.PostAsync<CreateAccountRequest, Account>(
             "v1/accounts",
             request,
             requestOptions,
             cancellationToken
         );
-    }
 
     public Task<BachsResponse<Account>> GetAsync(
         string accountId,
@@ -89,8 +86,5 @@ public sealed class AccountsClient(IBachsClient bachsClient)
     public Task<BachsResponse<Account>> GetMeAsync(
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
-    )
-    {
-        return BachsClient.GetAsync<Account>("v1/accounts/me", requestOptions, cancellationToken);
-    }
+    ) => BachsClient.GetAsync<Account>("v1/accounts/me", requestOptions, cancellationToken);
 }

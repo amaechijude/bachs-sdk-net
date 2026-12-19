@@ -13,22 +13,16 @@ public sealed class BalancesClient(IBachsClient bachsClient)
     public Task<BachsResponse<Balance>> GetBalancesAsync(
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
-    )
-    {
-        return BachsClient.GetAsync<Balance>("v1/balances", requestOptions, cancellationToken);
-    }
+    ) => BachsClient.GetAsync<Balance>("v1/balances", requestOptions, cancellationToken);
 
     public Task<BachsResponse<BalanceSettings>> GetSettingsAsync(
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
-    )
-    {
-        return BachsClient.GetAsync<BalanceSettings>(
+    ) => BachsClient.GetAsync<BalanceSettings>(
             "v1/balance_settings",
             requestOptions,
             cancellationToken
         );
-    }
 
     public Task<BachsResponse<BalanceSettings>> UpdateSettingsAsync(
         BalanceSettings settings,

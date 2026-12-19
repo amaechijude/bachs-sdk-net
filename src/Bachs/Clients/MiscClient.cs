@@ -11,14 +11,11 @@ public sealed class MiscClient(IBachsClient bachsClient) : BaseClient(bachsClien
     public Task<BachsResponse<IReadOnlyList<string>>> GetSupportedCurrenciesAsync(
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
-    )
-    {
-        return BachsClient.GetAsync<IReadOnlyList<string>>(
+    ) => BachsClient.GetAsync<IReadOnlyList<string>>(
             "v1/currencies/supported",
             requestOptions,
             cancellationToken
         );
-    }
 
     public Task<BachsResponse<IReadOnlyList<BankInfo>>> GetBanksAsync(
         string country = "NG",
