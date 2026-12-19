@@ -45,6 +45,9 @@ public static class BachsEventTypes
     public const string ConversionCompleted = "conversion.completed";
     public const string ConversionFailed = "conversion.failed";
 
+    // Balances
+    public const string BalanceAlertTriggered = "balance_alert.triggered";
+
     // Customers
     public const string CustomerCreated = "customer.created";
     public const string CustomerUpdated = "customer.updated";
@@ -81,6 +84,7 @@ public static class BachsEventTypes
         DisputeUpdated,
         ConversionCompleted,
         ConversionFailed,
+        BalanceAlertTriggered,
         CustomerCreated,
         CustomerUpdated,
         AccountUpdated,

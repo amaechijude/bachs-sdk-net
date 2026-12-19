@@ -451,6 +451,22 @@ public static class BachsTypedEventParser
                     : CreateUnknown(evt);
             }
 
+            case BachsEventTypes.BalanceAlertTriggered:
+            {
+                var data = evt.GetData<BalanceAlertEventData>();
+                return data is not null
+                    ? new BalanceAlertTriggeredEvent
+                    {
+                        Id = id,
+                        Type = type,
+                        CreatedAt = createdAt,
+                        OrganizationId = organizationId,
+                        Account = account,
+                        Data = data,
+                    }
+                    : CreateUnknown(evt);
+            }
+
             default:
                 return CreateUnknown(evt);
         }

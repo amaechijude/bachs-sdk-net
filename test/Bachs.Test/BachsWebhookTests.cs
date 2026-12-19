@@ -281,6 +281,7 @@ public sealed class BachsWebhookTests
         Assert.Equal("invoice.paid", BachsEventTypes.InvoicePaid);
         Assert.Equal("account.updated", BachsEventTypes.AccountUpdated);
         Assert.Equal("transfer.created", BachsEventTypes.TransferCreated);
+        Assert.Equal("balance_alert.triggered", BachsEventTypes.BalanceAlertTriggered);
 
         Assert.Contains(BachsEventTypes.CollectionSucceeded, BachsEventTypes.All);
         Assert.Contains(BachsEventTypes.CheckoutCompleted, BachsEventTypes.All);
