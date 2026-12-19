@@ -8,20 +8,6 @@ namespace Bachs.Common;
 public sealed record BachsPagination
 {
     /// <summary>
-    /// Gets the cursor to pass on your next request to fetch the following page.
-    /// Returns null on the last page.
-    /// </summary>
-    [JsonPropertyName("next_cursor")]
-    public string? NextCursor { get; init; }
-
-    /// <summary>
-    /// Gets the cursor to pass to fetch the previous page.
-    /// Returns null on the first page.
-    /// </summary>
-    [JsonPropertyName("prev_cursor")]
-    public string? PrevCursor { get; init; }
-
-    /// <summary>
     /// Gets whether more results exist beyond this page.
     /// </summary>
     [JsonPropertyName("has_more")]
@@ -50,4 +36,18 @@ public sealed record BachsPagination
     /// </summary>
     [JsonPropertyName("total")]
     public int? Total { get; init; }
+
+    /// <summary>
+    /// Gets the cursor to pass on your next request to fetch the following page.
+    /// Returns null on the last page.
+    /// </summary>
+    [JsonPropertyName("next_cursor")]
+    public string? NextCursor { get; init; }
+
+    /// <summary>
+    /// Gets the cursor to pass to fetch the previous page.
+    /// Returns null on the first page.
+    /// </summary>
+    [JsonPropertyName("prev_cursor")]
+    public string? PrevCursor { get; init; }
 }

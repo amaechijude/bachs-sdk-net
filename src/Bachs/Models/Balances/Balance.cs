@@ -1,55 +1,52 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Bachs.Models.Common;
 
 namespace Bachs.Models.Balances;
 
-/// <summary>
-/// Snapshot of balances across currencies held by an account.
-/// </summary>
 public sealed record Balance
 {
-    /// <summary>
-    /// Balance buckets by currency code (e.g. "USD", "NGN").
-    /// </summary>
-    [JsonPropertyName("currencies")]
-    public IReadOnlyDictionary<string, BalanceBucket> Currencies { get; init; } =
-        new Dictionary<string, BalanceBucket>();
+    [JsonPropertyName("account_id")]
+    public string AccountId { get; init; } = string.Empty;
 
-    /// <summary>
-    /// Consolidated available balance in USD.
-    /// </summary>
-    [JsonPropertyName("total_usd")]
-    public BachsPrice? TotalUsd { get; init; }
+    [JsonPropertyName("balances")]
+    public IReadOnlyList<CurrencyBalance> Balances { get; init; } = [];
+
+    [JsonPropertyName("total_balance_usd")]
+    public BachsPrice TotalBalanceUsd { get; init; }
+
+    [JsonPropertyName("pending_settlements_by_day")]
+    public JsonElement? PendingSettlementsByDay { get; init; }
+
+    [JsonPropertyName("reserve_releases_by_day")]
+    public IReadOnlyList<ReserveReleaseByDay> ReserveReleaseByDay { get; init; } = [];
 }
 
-/// <summary>
-/// Balance bucket for an individual currency.
-/// </summary>
-public sealed record BalanceBucket
+public sealed record CurrencyBalance
 {
-    /// <summary>
-    /// Funds currently available for payouts or conversions.
-    /// </summary>
-    [JsonPropertyName("available")]
-    public BachsPrice Available { get; init; }
-
-    /// <summary>
-    /// Funds held in reserve or locked for open disputes.
-    /// </summary>
-    [JsonPropertyName("locked")]
-    public BachsPrice Locked { get; init; }
-
-    /// <summary>
-    /// Funds still settling from incoming payments.
-    /// </summary>
-    [JsonPropertyName("pending")]
-    public BachsPrice Pending { get; init; }
-
-    /// <summary>
-    /// Currency code (e.g. USD, NGN).
-    /// </summary>
     [JsonPropertyName("currency")]
-    public BachsCurrency Currency { get; init; } = BachsCurrency.USD;
+    public BachsCurrency Currency { get; init; }
+
+    [JsonPropertyName("available_balance")]
+    public BachsPrice AvailableBalance { get; init; }
+
+    [JsonPropertyName("pending_balance")]
+    public BachsPrice PendingBalance { get; init; }
+
+    [JsonPropertyName("reserve_balance")]
+    public BachsPrice ReserveBalance { get; init; } = new BachsPrice(0);
+}
+
+public sealed record ReserveReleaseByDay
+{
+    [JsonPropertyName("date")]
+    public DateTimeOffset Date { get; init; }
+
+    [JsonPropertyName("currency")]
+    public BachsCurrency Currency { get; init; }
+
+    [JsonPropertyName("total")]
+    public BachsPrice Total { get; init; }
 }
 
 /// <summary>
@@ -57,31 +54,43 @@ public sealed record BalanceBucket
 /// </summary>
 public sealed record BalanceSettings
 {
-    [JsonPropertyName("payout_schedule")]
-    public string? PayoutSchedule { get; init; }
-
-    [JsonPropertyName("default_destination_id")]
-    public string? DefaultDestinationId { get; init; }
-
-    /// <summary>
-    /// Low-balance alert thresholds keyed by ISO 4217 currency code.
-    /// Set a currency's value to <see langword="null"/> to turn off its alert.
-    /// </summary>
-    [JsonPropertyName("low_balance_alert_by_currency")]
-    public IReadOnlyDictionary<
-        string,
-        BalanceAlertThreshold?
-    >? LowBalanceAlertByCurrency { get; init; }
+    [JsonPropertyName("schedule_by_currency")]
+    public IReadOnlyDictionary<BachsCurrency, PayoutSchedule> ScheduleByCurrency { get; init; } =
+        new Dictionary<BachsCurrency, PayoutSchedule>();
 }
 
-/// <summary>
-/// Low-balance alert threshold for a currency.
-/// </summary>
-public sealed record BalanceAlertThreshold
+public sealed record PayoutSchedule
 {
-    /// <summary>
-    /// Available balance amount below which an alert is triggered.
-    /// </summary>
-    [JsonPropertyName("threshold")]
-    public BachsPrice Threshold { get; init; }
+    [JsonPropertyName("currency")]
+    public BachsCurrency Currency { get; init; }
+
+    [JsonPropertyName("payout_currency")]
+    public BachsCurrency PayoutCurrency { get; init; }
+
+    [JsonPropertyName("interval")]
+    public string Interval { get; init; } = string.Empty;
+
+    [JsonPropertyName("weekly_payout_days")]
+    public IReadOnlyList<string>? WeeklyPayoutDays { get; init; }
+
+    [JsonPropertyName("monthly_payout_days")]
+    public IReadOnlyList<int>? MonthlyPayoutDays { get; init; }
+
+    [JsonPropertyName("anchor_hour_utc")]
+    public int? AnchorHourUtc { get; init; }
+
+    [JsonPropertyName("minimum_amount")]
+    public BachsPrice? MinimumAmount { get; init; }
+
+    [JsonPropertyName("next_run_at")]
+    public DateTimeOffset? NextRunAt { get; init; }
+
+    [JsonPropertyName("last_run_at")]
+    public DateTimeOffset? LastRunAt { get; init; }
+
+    [JsonPropertyName("last_withdrawal_id")]
+    public string? LastWithdrawalId { get; init; }
+
+    [JsonPropertyName("disabled_reason")]
+    public string? DisabledReason { get; init; }
 }

@@ -12,7 +12,7 @@ public sealed record BachsList<T>
     /// Gets the list of items for the current page.
     /// </summary>
     [JsonPropertyName("items")]
-    public IReadOnlyList<T> Items { get; init; } = Array.Empty<T>();
+    public IReadOnlyList<T> Items { get; init; } = [];
 
     /// <summary>
     /// Gets the pagination metadata for this response.

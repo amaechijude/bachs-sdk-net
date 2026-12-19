@@ -1,5 +1,4 @@
 using Bachs.Common;
-using Bachs.Models.Balances;
 using Bachs.Models.Common;
 using Bachs.Models.Products;
 using Bachs.Models.Refunds;
@@ -129,37 +128,5 @@ public sealed class BachsSerializationTests
         var json = BachsJsonSerializer.Serialize(request);
 
         Assert.DoesNotContain("\"description\"", json);
-    }
-
-    [Fact]
-    public void Serializes_BalanceSettings_LowBalanceAlertThreshold_AndNullToDisable()
-    {
-        var settings = new BalanceSettings
-        {
-            LowBalanceAlertByCurrency = new Dictionary<string, BalanceAlertThreshold?>
-            {
-                ["NGN"] = new() { Threshold = 50000m },
-                ["USD"] = null,
-            },
-        };
-
-        var json = BachsJsonSerializer.Serialize(settings);
-
-        Assert.Contains(
-            "\"low_balance_alert_by_currency\":{\"NGN\":{\"threshold\":\"50000.00\"},\"USD\":null}",
-            json
-        );
-    }
-
-    [Fact]
-    public void Deserializes_BalanceSettings_LowBalanceAlertThresholds()
-    {
-        var settings = BachsJsonSerializer.Deserialize<BalanceSettings>(
-            """{"low_balance_alert_by_currency":{"NGN":{"threshold":"50000.00"},"USD":{"threshold":"100.00"}}}"""
-        );
-
-        Assert.NotNull(settings);
-        Assert.Equal(50000m, settings.LowBalanceAlertByCurrency!["NGN"]!.Threshold.Value);
-        Assert.Equal(100m, settings.LowBalanceAlertByCurrency["USD"]!.Threshold.Value);
     }
 }
