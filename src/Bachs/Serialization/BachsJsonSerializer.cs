@@ -9,40 +9,36 @@ namespace Bachs.Serialization;
 /// </summary>
 public static class BachsJsonSerializer
 {
-    private static readonly JsonSerializerOptions DefaultSerializerOptions = CreateDefaultOptions();
+    private static readonly JsonSerializerOptions _defaultSerializerOptions =
+        CreateDefaultOptions();
 
     /// <summary>
     /// Gets the shared default <see cref="JsonSerializerOptions"/> configured for the Bachs API.
     /// </summary>
-    public static JsonSerializerOptions Options => DefaultSerializerOptions;
+    public static JsonSerializerOptions Options => _defaultSerializerOptions;
 
     /// <summary>
     /// Serializes an object to a JSON string using Bachs default conventions.
     /// </summary>
     public static string Serialize<T>(T message) =>
-        JsonSerializer.Serialize(message, DefaultSerializerOptions);
+        JsonSerializer.Serialize(message, _defaultSerializerOptions);
 
     /// <summary>
     /// Deserializes a JSON string to the specified type using Bachs default conventions.
     /// </summary>
     public static T? Deserialize<T>(string message) =>
-        JsonSerializer.Deserialize<T>(message, DefaultSerializerOptions);
+        JsonSerializer.Deserialize<T>(message, _defaultSerializerOptions);
 
     /// <summary>
     /// Deserializes a readonlySpan byte to the specified type using Bachs default conventions.
     /// </summary>
     public static T? Deserialize<T>(ReadOnlySpan<byte> message) =>
-        JsonSerializer.Deserialize<T>(message, DefaultSerializerOptions);
+        JsonSerializer.Deserialize<T>(message, _defaultSerializerOptions);
 
-    public static async Task<T?> DeserializeAsync<T>(
+    public static ValueTask<T?> DeserializeAsync<T>(
         Stream message,
         CancellationToken cancellationToken = default
-    ) =>
-        await JsonSerializer.DeserializeAsync<T>(
-            message,
-            DefaultSerializerOptions,
-            cancellationToken
-        );
+    ) => JsonSerializer.DeserializeAsync<T>(message, _defaultSerializerOptions, cancellationToken);
 
     /// <summary>
     /// Gets the shared default <see cref="JsonSerializerOptions"/> configured for the Bachs API.

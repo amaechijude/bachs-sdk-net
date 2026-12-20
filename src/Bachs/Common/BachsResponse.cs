@@ -21,7 +21,7 @@ public sealed record BachsResponse<T>
     /// <summary>
     /// Gets the HTTP status code returned by the API.
     /// </summary>
-    public HttpStatusCode StatusCode { get; private init; }
+    public HttpStatusCode StatusCode { get; }
 
     /// <summary>
     /// Gets whether the HTTP status code indicates success (2xx).
@@ -40,7 +40,7 @@ public sealed record BachsResponse<T>
         StatusCode = statusCode;
     }
 
-    public static BachsResponse<T> Success<TResponse>(T response, HttpStatusCode httpStatusCode) =>
+    public static BachsResponse<T> Success(T response, HttpStatusCode httpStatusCode) =>
         new(response, httpStatusCode);
 
     public static BachsResponse<T> Failure(BachsError? errorBody, HttpStatusCode statusCode) =>

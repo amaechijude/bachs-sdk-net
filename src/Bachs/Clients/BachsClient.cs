@@ -278,7 +278,7 @@ public sealed class BachsClient : IBachsClient, IDisposable
         foreach (var (headerKey, headerVal) in requestOptions.CustomHeaders)
         {
             request.Headers.Remove(headerKey);
-            request.Headers.Add(headerKey, headerVal);
+            request.Headers.TryAddWithoutValidation(headerKey, headerVal);
         }
     }
 
@@ -308,7 +308,8 @@ public sealed class BachsClient : IBachsClient, IDisposable
         }
 
         // From here on, disposing the request also disposes its content.
-        using var httpRequest = new HttpRequestMessage(method, uri) { Content = content };
+        using var httpRequest = new HttpRequestMessage(method, uri);
+        httpRequest.Content = content;
 
         ApplyRequestHeaders(httpRequest, requestOptions);
         HttpResponseMessage httpResponse;
@@ -343,44 +344,81 @@ public sealed class BachsClient : IBachsClient, IDisposable
         // immediately after we read the content streams.
         using (httpResponse)
         {
-            var body = await httpResponse
-                .Content.ReadAsStreamAsync(cancellationToken)
-                .ConfigureAwait(false);
-
-            if (httpResponse.IsSuccessStatusCode)
+            if (httpResponse.IsSuccessStatusCode is false)
             {
-                TResponse? data = default;
+                var errorBytes = await httpResponse
+                    .Content.ReadAsByteArrayAsync(cancellationToken)
+                    .ConfigureAwait(false);
 
-                try
-                {
-                    data = await BachsJsonSerializer.DeserializeAsync<TResponse>(
-                        body,
-                        cancellationToken
-                    );
-                }
-                catch (JsonException ex)
-                {
-                    throw new BachsSerializationException(ex);
-                }
-
-                return BachsResponse<TResponse>.Success<TResponse>(data!, httpResponse.StatusCode);
-            }
-
-            BachsError? errorBody = null;
-            try
-            {
-                errorBody = await BachsJsonSerializer.DeserializeAsync<BachsError>(
-                    body,
-                    cancellationToken
+                return BachsResponse<TResponse>.Failure(
+                    TryParseError(errorBytes),
+                    httpResponse.StatusCode
                 );
             }
-            catch (JsonException)
-            {
-                // Non-JSON or unexpected error body: keep the status code, drop the body.
-                errorBody = null;
-            }
+            var data = await ReadSuccessBodyAsync<TResponse>(
+                    httpResponse.Content,
+                    cancellationToken
+                )
+                .ConfigureAwait(false);
 
-            return BachsResponse<TResponse>.Failure(errorBody, httpResponse.StatusCode);
+            return BachsResponse<TResponse>.Success(data, httpResponse.StatusCode);
         }
+    }
+
+    private static BachsError? TryParseError(ReadOnlySpan<byte> bytes)
+    {
+        if (bytes.Length == 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            return BachsJsonSerializer.Deserialize<BachsError>(bytes);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static async Task<TResponse> ReadSuccessBodyAsync<TResponse>(
+        HttpContent content,
+        CancellationToken cancellationToken
+    )
+    {
+        // string = raw text, or a JSON string literal which we unwrap.
+        // ReadAsStringAsync honors the charset from Content-Type.
+        if (typeof(TResponse) == typeof(string))
+        {
+            var text = await content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+
+            return (TResponse)(object)text;
+        }
+
+        // Body is already buffered by HttpClient, so this does no network I/O.
+        var bytes = await content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
+
+        if (bytes.Length == 0)
+        {
+            throw new BachsSerializationException(
+                $"Response body was empty, but a non-null {typeof(TResponse).Name} was expected."
+            );
+        }
+
+        TResponse? data;
+        try
+        {
+            data = BachsJsonSerializer.Deserialize<TResponse>(bytes);
+        }
+        catch (JsonException ex)
+        {
+            throw new BachsSerializationException(ex);
+        }
+
+        return data
+            ?? throw new BachsSerializationException(
+                $"Response body was JSON null, but a non-null {typeof(TResponse).Name} was expected."
+            );
     }
 }

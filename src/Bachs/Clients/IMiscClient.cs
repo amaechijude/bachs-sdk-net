@@ -1,5 +1,6 @@
 using Bachs.Common;
 using Bachs.Exceptions;
+using Bachs.Models.Common;
 using Bachs.Models.Misc;
 
 namespace Bachs.Clients;
@@ -16,7 +17,7 @@ public interface IMiscClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<IReadOnlyList<string>>> GetSupportedCurrenciesAsync(
+    Task<BachsResponse<BachsSupportedCurrencies>> GetSupportedCurrenciesAsync(
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -28,7 +29,7 @@ public interface IMiscClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<IReadOnlyList<BankInfo>>> GetBanksAsync(
+    Task<BachsResponse<BachsBankInfo>> GetBanksAsync(
         string country = "NG",
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default

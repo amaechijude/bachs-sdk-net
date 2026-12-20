@@ -1,4 +1,5 @@
 using Bachs.Common;
+using Bachs.Models.Common;
 using Bachs.Models.Misc;
 
 namespace Bachs.Clients;
@@ -8,16 +9,17 @@ namespace Bachs.Clients;
 /// </summary>
 public sealed class MiscClient(IBachsClient bachsClient) : BaseClient(bachsClient), IMiscClient
 {
-    public Task<BachsResponse<IReadOnlyList<string>>> GetSupportedCurrenciesAsync(
+    public Task<BachsResponse<BachsSupportedCurrencies>> GetSupportedCurrenciesAsync(
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
-    ) => BachsClient.GetAsync<IReadOnlyList<string>>(
+    ) =>
+        BachsClient.GetAsync<BachsSupportedCurrencies>(
             "v1/currencies/supported",
             requestOptions,
             cancellationToken
         );
 
-    public Task<BachsResponse<IReadOnlyList<BankInfo>>> GetBanksAsync(
+    public Task<BachsResponse<BachsBankInfo>> GetBanksAsync(
         string country = "NG",
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -28,11 +30,7 @@ public sealed class MiscClient(IBachsClient bachsClient) : BaseClient(bachsClien
             new Dictionary<string, string> { ["country"] = country }
         );
 
-        return BachsClient.GetAsync<IReadOnlyList<BankInfo>>(
-            path,
-            requestOptions,
-            cancellationToken
-        );
+        return BachsClient.GetAsync<BachsBankInfo>(path, requestOptions, cancellationToken);
     }
 
     public Task<BachsResponse<ResolveBankAccountResponse>> ResolveBankAccountAsync(

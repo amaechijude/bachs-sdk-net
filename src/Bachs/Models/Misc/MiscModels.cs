@@ -12,15 +12,6 @@ public sealed record PaymentMethodInfo
     public IReadOnlyList<BachsCurrency> Currencies { get; init; } = Array.Empty<BachsCurrency>();
 }
 
-public sealed record BankInfo
-{
-    [JsonPropertyName("code")]
-    public string Code { get; init; } = string.Empty;
-
-    [JsonPropertyName("name")]
-    public string Name { get; init; } = string.Empty;
-}
-
 public sealed record ResolveBankAccountRequest
 {
     [JsonPropertyName("account_number")]

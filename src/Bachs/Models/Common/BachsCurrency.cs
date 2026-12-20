@@ -9,6 +9,19 @@ namespace Bachs.Models.Common;
 public enum BachsCurrency
 {
     // Fiat currencies
+
+    /// <summary>Australian Dollar</summary>
+    AUD,
+
+    /// <summary>Canadian Dollar</summary>
+    CAD,
+
+    /// <summary>Euro.</summary>
+    EUR,
+
+    /// <summary>Great British Pound.</summary>
+    GBP,
+
     /// <summary>Ghanaian cedi.</summary>
     GHS,
 
