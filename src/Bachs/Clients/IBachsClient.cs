@@ -12,92 +12,92 @@ public interface IBachsClient
     /// <summary>
     /// Gets the client configuration options.
     /// </summary>
-    BachsClientOptions Options { get; }
+    public BachsClientOptions Options { get; }
 
     /// <summary>
     /// Gets the underlying <see cref="System.Net.Http.HttpClient"/>.
     /// </summary>
-    HttpClient HttpClient { get; }
+    public HttpClient HttpClient { get; }
 
     /// <summary>
     /// Client for hosted checkout sessions.
     /// </summary>
-    ICheckoutSessionsClient CheckoutSessions { get; }
+    public ICheckoutSessionsClient CheckoutSessions { get; }
 
     /// <summary>
     /// Client for products and billing catalog.
     /// </summary>
-    IProductsClient Products { get; }
+    public IProductsClient Products { get; }
 
     /// <summary>
     /// Client for customer records and portal sessions.
     /// </summary>
-    ICustomersClient Customers { get; }
+    public ICustomersClient Customers { get; }
 
     /// <summary>
     /// Client for recurring subscriptions.
     /// </summary>
-    ISubscriptionsClient Subscriptions { get; }
+    public ISubscriptionsClient Subscriptions { get; }
 
     /// <summary>
     /// Client for payments and charges.
     /// </summary>
-    IPaymentsClient Payments { get; }
+    public IPaymentsClient Payments { get; }
 
     /// <summary>
     /// Client for payment refunds.
     /// </summary>
-    IRefundsClient Refunds { get; }
+    public IRefundsClient Refunds { get; }
 
     /// <summary>
     /// Client for payout withdrawals and quotes.
     /// </summary>
-    IPayoutsClient Payouts { get; }
+    public IPayoutsClient Payouts { get; }
 
     /// <summary>
     /// Client for payout destinations.
     /// </summary>
-    IPayoutDestinationsClient PayoutDestinations { get; }
+    public IPayoutDestinationsClient PayoutDestinations { get; }
 
     /// <summary>
     /// Client for balances and payout schedules.
     /// </summary>
-    IBalancesClient Balances { get; }
+    public IBalancesClient Balances { get; }
 
     /// <summary>
     /// Client for currency conversions.
     /// </summary>
-    IConversionsClient Conversions { get; }
+    public IConversionsClient Conversions { get; }
 
     /// <summary>
     /// Client for internal balance transfers.
     /// </summary>
-    ITransfersClient Transfers { get; }
+    public ITransfersClient Transfers { get; }
 
     /// <summary>
     /// Client for payment disputes and chargebacks.
     /// </summary>
-    IDisputesClient Disputes { get; }
+    public IDisputesClient Disputes { get; }
 
     /// <summary>
     /// Client for connected accounts (Connect).
     /// </summary>
-    IAccountsClient Accounts { get; }
+    public IAccountsClient Accounts { get; }
 
     /// <summary>
     /// Client for fixed virtual bank accounts.
     /// </summary>
-    IVirtualAccountsClient VirtualAccounts { get; }
+    public IVirtualAccountsClient VirtualAccounts { get; }
 
     /// <summary>
     /// Client for webhook destinations and events.
     /// </summary>
-    IWebhooksClient Webhooks { get; }
+    public IWebhooksClient Webhooks { get; }
 
     /// <summary>
     /// Client for reference utilities (currencies, banks, account resolution).
     /// </summary>
-    IMiscClient Misc { get; }
+    public IMiscClient Misc { get; }
 
     /// <summary>
     /// Sends a GET request and returns the parsed body and HTTP response metadata.
@@ -106,7 +106,7 @@ public interface IBachsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<TResponse>> GetAsync<TResponse>(
+    public Task<BachsResponse<TResponse>> GetAsync<TResponse>(
         string path,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -119,7 +119,7 @@ public interface IBachsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<TResponse>> PostAsync<TRequest, TResponse>(
+    public Task<BachsResponse<TResponse>> PostAsync<TRequest, TResponse>(
         string path,
         TRequest body,
         BachsRequestOptions requestOptions,
@@ -133,7 +133,7 @@ public interface IBachsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<TResponse>> PostAsync<TResponse>(
+    public Task<BachsResponse<TResponse>> PostAsync<TResponse>(
         string path,
         BachsRequestOptions requestOptions,
         CancellationToken cancellationToken = default
@@ -146,7 +146,7 @@ public interface IBachsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<TResponse>> PatchAsync<TRequest, TResponse>(
+    public Task<BachsResponse<TResponse>> PatchAsync<TRequest, TResponse>(
         string path,
         TRequest body,
         BachsRequestOptions requestOptions,
@@ -160,7 +160,7 @@ public interface IBachsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<TResponse>> PutAsync<TRequest, TResponse>(
+    public Task<BachsResponse<TResponse>> PutAsync<TRequest, TResponse>(
         string path,
         TRequest body,
         BachsRequestOptions requestOptions,
@@ -174,7 +174,7 @@ public interface IBachsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<TResponse>> DeleteAsync<TResponse>(
+    public Task<BachsResponse<TResponse>> DeleteAsync<TResponse>(
         string path,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -187,7 +187,7 @@ public interface IBachsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<object?>> DeleteAsync(
+    public Task<BachsResponse<object?>> DeleteAsync(
         string path,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default

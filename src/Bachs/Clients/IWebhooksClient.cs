@@ -19,7 +19,7 @@ public interface IWebhooksClient : IWebhookEventValidator
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<WebhookEndpoint>> CreateEndpointAsync(
+    public Task<BachsResponse<WebhookEndpoint>> CreateEndpointAsync(
         CreateWebhookEndpointRequest request,
         BachsRequestOptions requestOptions,
         CancellationToken cancellationToken = default
@@ -33,7 +33,7 @@ public interface IWebhooksClient : IWebhookEventValidator
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<WebhookEndpoint>> GetEndpointAsync(
+    public Task<BachsResponse<WebhookEndpoint>> GetEndpointAsync(
         string endpointId,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -46,7 +46,7 @@ public interface IWebhooksClient : IWebhookEventValidator
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<BachsList<WebhookEndpoint>>> ListEndpointsAsync(
+    public Task<BachsResponse<BachsList<WebhookEndpoint>>> ListEndpointsAsync(
         ListWebhookEndpointsOptions? options = null,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -61,7 +61,7 @@ public interface IWebhooksClient : IWebhookEventValidator
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<WebhookEndpoint>> UpdateEndpointAsync(
+    public Task<BachsResponse<WebhookEndpoint>> UpdateEndpointAsync(
         string endpointId,
         UpdateWebhookEndpointRequest request,
         BachsRequestOptions requestOptions,
@@ -76,7 +76,7 @@ public interface IWebhooksClient : IWebhookEventValidator
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<object?>> DeleteEndpointAsync(
+    public Task<BachsResponse<object?>> DeleteEndpointAsync(
         string endpointId,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -90,7 +90,7 @@ public interface IWebhooksClient : IWebhookEventValidator
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<SecretRotationResult>> RotateSecretAsync(
+    public Task<BachsResponse<SecretRotationResult>> RotateSecretAsync(
         string endpointId,
         BachsRequestOptions requestOptions,
         CancellationToken cancellationToken = default
@@ -103,7 +103,7 @@ public interface IWebhooksClient : IWebhookEventValidator
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<BachsList<WebhookEventRecord>>> ListEventsAsync(
+    public Task<BachsResponse<BachsList<WebhookEventRecord>>> ListEventsAsync(
         BachsListRequestOptions? options = null,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -117,7 +117,7 @@ public interface IWebhooksClient : IWebhookEventValidator
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<WebhookEventRecord>> GetEventAsync(
+    public Task<BachsResponse<WebhookEventRecord>> GetEventAsync(
         string eventId,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default

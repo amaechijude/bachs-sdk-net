@@ -20,7 +20,7 @@ public interface ICheckoutSessionsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<CreateCheckoutSessionResponse>> CreateAsync(
+    public Task<BachsResponse<CreateCheckoutSessionResponse>> CreateAsync(
         CreateCheckoutSessionRequest request,
         BachsRequestOptions requestOptions,
         CancellationToken cancellationToken = default
@@ -37,7 +37,7 @@ public interface ICheckoutSessionsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<GetCheckoutSessionResponse>> GetAsync(
+    public Task<BachsResponse<GetCheckoutSessionResponse>> GetAsync(
         string checkoutId,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default

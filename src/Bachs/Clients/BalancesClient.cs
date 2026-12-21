@@ -18,7 +18,8 @@ public sealed class BalancesClient(IBachsClient bachsClient)
     public Task<BachsResponse<BalanceSettings>> GetSettingsAsync(
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
-    ) => BachsClient.GetAsync<BalanceSettings>(
+    ) =>
+        BachsClient.GetAsync<BalanceSettings>(
             "v1/balance_settings",
             requestOptions,
             cancellationToken

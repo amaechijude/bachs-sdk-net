@@ -17,7 +17,7 @@ public interface ISubscriptionsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<Subscription>> GetAsync(
+    public Task<BachsResponse<Subscription>> GetAsync(
         string subscriptionId,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -30,7 +30,7 @@ public interface ISubscriptionsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<BachsList<Subscription>>> ListAsync(
+    public Task<BachsResponse<BachsList<Subscription>>> ListAsync(
         ListSubscriptionsOptions? options = null,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -45,7 +45,7 @@ public interface ISubscriptionsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<Subscription>> UpdateAsync(
+    public Task<BachsResponse<Subscription>> UpdateAsync(
         string subscriptionId,
         UpdateSubscriptionRequest request,
         BachsRequestOptions requestOptions,
@@ -60,7 +60,7 @@ public interface ISubscriptionsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<Subscription>> CancelAsync(
+    public Task<BachsResponse<Subscription>> CancelAsync(
         string subscriptionId,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default

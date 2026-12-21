@@ -16,7 +16,7 @@ public interface IAccountsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<Account>> CreateAsync(
+    public Task<BachsResponse<Account>> CreateAsync(
         CreateAccountRequest request,
         BachsRequestOptions requestOptions,
         CancellationToken cancellationToken = default
@@ -30,7 +30,7 @@ public interface IAccountsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<Account>> GetAsync(
+    public Task<BachsResponse<Account>> GetAsync(
         string accountId,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -43,7 +43,7 @@ public interface IAccountsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<BachsList<Account>>> ListAsync(
+    public Task<BachsResponse<BachsList<Account>>> ListAsync(
         ListAccountsOptions? options = null,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -57,7 +57,7 @@ public interface IAccountsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<Account>> UpdateAsync(
+    public Task<BachsResponse<Account>> UpdateAsync(
         string accountId,
         UpdateAccountRequest request,
         BachsRequestOptions requestOptions,
@@ -72,7 +72,7 @@ public interface IAccountsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<AccountLink>> CreateAccountLinkAsync(
+    public Task<BachsResponse<AccountLink>> CreateAccountLinkAsync(
         string accountId,
         CreateAccountLinkRequest request,
         BachsRequestOptions requestOptions,
@@ -86,7 +86,7 @@ public interface IAccountsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<Account>> GetMeAsync(
+    public Task<BachsResponse<Account>> GetMeAsync(
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );

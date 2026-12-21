@@ -21,7 +21,7 @@ public interface IWebhookEventValidator
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="payloadBytes"/> or <paramref name="signatureHeader"/> is <see langword="null"/>.</exception>
     /// <exception cref="BachsException">Thrown if signature verification fails or payload is invalid.</exception>
     /// <exception cref="BachsInvalidOperationException">Thrown if secret is not provided and no default secret is configured.</exception>
-    BachsWebhookEvent ValidateEvent(
+    public BachsWebhookEvent ValidateEvent(
         byte[] payloadBytes,
         string signatureHeader,
         string? secret = null,
@@ -41,7 +41,7 @@ public interface IWebhookEventValidator
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="payloadBytes"/> or <paramref name="signatureHeader"/> is <see langword="null"/>.</exception>
     /// <exception cref="BachsException">Thrown if signature verification fails or payload is invalid.</exception>
     /// <exception cref="BachsInvalidOperationException">Thrown if secret is not provided and no default secret is configured.</exception>
-    BachsWebhookEvent ConstructEvent(
+    public BachsWebhookEvent ConstructEvent(
         byte[] payloadBytes,
         string signatureHeader,
         string? secret = null,
@@ -60,7 +60,7 @@ public interface IWebhookEventValidator
     /// <param name="timestampHeader">Optional 'X-Bachs-Timestamp' header when using V1 signatures.</param>
     /// <returns>True if signature and payload are valid; otherwise false.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="payloadBytes"/> or <paramref name="signatureHeader"/> is <see langword="null"/>.</exception>
-    bool TryValidateEvent(
+    public bool TryValidateEvent(
         byte[] payloadBytes,
         string signatureHeader,
         [NotNullWhen(true)] out BachsWebhookEvent? webhookEvent,
@@ -80,7 +80,7 @@ public interface IWebhookEventValidator
     /// <returns>True if the signature is valid; otherwise false.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="payloadBytes"/> or <paramref name="signatureHeader"/> is <see langword="null"/>.</exception>
     /// <exception cref="BachsInvalidOperationException">Thrown if secret is not provided and no default secret is configured.</exception>
-    bool VerifySignature(
+    public bool VerifySignature(
         byte[] payloadBytes,
         string signatureHeader,
         string? secret = null,
@@ -94,7 +94,7 @@ public interface IWebhookEventValidator
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="payloadBytes"/> or <paramref name="signatureHeader"/> is <see langword="null"/>.</exception>
     /// <exception cref="BachsException">Thrown if signature verification fails or payload is invalid.</exception>
     /// <exception cref="BachsInvalidOperationException">Thrown if secret is not provided and no default secret is configured.</exception>
-    BachsTypedEvent ValidateTypedEvent(
+    public BachsTypedEvent ValidateTypedEvent(
         byte[] payloadBytes,
         string signatureHeader,
         string? secret = null,
@@ -108,7 +108,7 @@ public interface IWebhookEventValidator
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="payloadBytes"/> or <paramref name="signatureHeader"/> is <see langword="null"/>.</exception>
     /// <exception cref="BachsException">Thrown if signature verification fails or payload is invalid.</exception>
     /// <exception cref="BachsInvalidOperationException">Thrown if secret is not provided and no default secret is configured.</exception>
-    BachsTypedEvent ConstructTypedEvent(
+    public BachsTypedEvent ConstructTypedEvent(
         byte[] payloadBytes,
         string signatureHeader,
         string? secret = null,
@@ -120,7 +120,7 @@ public interface IWebhookEventValidator
     /// Attempts to validate incoming webhook payload bytes and signature into a strongly-typed <see cref="BachsTypedEvent"/> without throwing exceptions.
     /// </summary>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="payloadBytes"/> or <paramref name="signatureHeader"/> is <see langword="null"/>.</exception>
-    bool TryValidateTypedEvent(
+    public bool TryValidateTypedEvent(
         byte[] payloadBytes,
         string signatureHeader,
         [NotNullWhen(true)] out BachsTypedEvent? typedEvent,
@@ -133,7 +133,7 @@ public interface IWebhookEventValidator
     /// Attempts to construct a strongly-typed <see cref="BachsTypedEvent"/> without throwing exceptions using incoming webhook payload bytes and signature.
     /// </summary>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="payloadBytes"/> or <paramref name="signatureHeader"/> is <see langword="null"/>.</exception>
-    bool TryConstructTypedEvent(
+    public bool TryConstructTypedEvent(
         byte[] payloadBytes,
         string signatureHeader,
         [NotNullWhen(true)] out BachsTypedEvent? typedEvent,

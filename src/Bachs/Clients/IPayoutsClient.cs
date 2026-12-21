@@ -17,7 +17,7 @@ public interface IPayoutsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<Payout>> CreateAsync(
+    public Task<BachsResponse<Payout>> CreateAsync(
         CreatePayoutRequest request,
         BachsRequestOptions requestOptions,
         CancellationToken cancellationToken = default
@@ -31,7 +31,7 @@ public interface IPayoutsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<PayoutQuote>> CreateQuoteAsync(
+    public Task<BachsResponse<PayoutQuote>> CreateQuoteAsync(
         CreatePayoutQuoteRequest request,
         BachsRequestOptions requestOptions,
         CancellationToken cancellationToken = default
@@ -45,7 +45,7 @@ public interface IPayoutsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<Payout>> GetAsync(
+    public Task<BachsResponse<Payout>> GetAsync(
         string withdrawalId,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -58,7 +58,7 @@ public interface IPayoutsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<BachsList<Payout>>> ListAsync(
+    public Task<BachsResponse<BachsList<Payout>>> ListAsync(
         ListPayoutsOptions? options = null,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default

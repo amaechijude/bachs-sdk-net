@@ -17,7 +17,7 @@ public interface IProductsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<Product>> CreateAsync(
+    public Task<BachsResponse<Product>> CreateAsync(
         CreateProductRequest request,
         BachsRequestOptions requestOptions,
         CancellationToken cancellationToken = default
@@ -31,7 +31,7 @@ public interface IProductsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<Product>> GetAsync(
+    public Task<BachsResponse<Product>> GetAsync(
         string productId,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -44,7 +44,7 @@ public interface IProductsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<BachsList<Product>>> ListAsync(
+    public Task<BachsResponse<BachsList<Product>>> ListAsync(
         ListProductsOptions? options = null,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -59,7 +59,7 @@ public interface IProductsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<Product>> UpdateAsync(
+    public Task<BachsResponse<Product>> UpdateAsync(
         string productId,
         UpdateProductRequest request,
         BachsRequestOptions requestOptions,
@@ -74,7 +74,7 @@ public interface IProductsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<Product>> ArchiveAsync(
+    public Task<BachsResponse<Product>> ArchiveAsync(
         string productId,
         BachsRequestOptions requestOptions,
         CancellationToken cancellationToken = default
@@ -88,7 +88,7 @@ public interface IProductsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<Product>> UnarchiveAsync(
+    public Task<BachsResponse<Product>> UnarchiveAsync(
         string productId,
         BachsRequestOptions requestOptions,
         CancellationToken cancellationToken = default

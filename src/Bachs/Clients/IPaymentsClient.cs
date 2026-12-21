@@ -17,7 +17,7 @@ public interface IPaymentsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<Payment>> GetAsync(
+    public Task<BachsResponse<Payment>> GetAsync(
         string paymentId,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -30,7 +30,7 @@ public interface IPaymentsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<BachsList<Payment>>> ListAsync(
+    public Task<BachsResponse<BachsList<Payment>>> ListAsync(
         ListPaymentsOptions? options = null,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default

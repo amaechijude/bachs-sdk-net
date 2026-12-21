@@ -17,7 +17,7 @@ public interface IConversionsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<ConversionQuote>> CreateQuoteAsync(
+    public Task<BachsResponse<ConversionQuote>> CreateQuoteAsync(
         CreateConversionQuoteRequest request,
         BachsRequestOptions requestOptions,
         CancellationToken cancellationToken = default
@@ -31,7 +31,7 @@ public interface IConversionsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<Conversion>> ExecuteAsync(
+    public Task<BachsResponse<Conversion>> ExecuteAsync(
         ExecuteConversionRequest request,
         BachsRequestOptions requestOptions,
         CancellationToken cancellationToken = default
@@ -45,7 +45,7 @@ public interface IConversionsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<Conversion>> GetAsync(
+    public Task<BachsResponse<Conversion>> GetAsync(
         string conversionId,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -58,7 +58,7 @@ public interface IConversionsClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<BachsList<Conversion>>> ListAsync(
+    public Task<BachsResponse<BachsList<Conversion>>> ListAsync(
         ListConversionsOptions? options = null,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default

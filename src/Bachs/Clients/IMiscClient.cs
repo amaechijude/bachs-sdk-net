@@ -17,7 +17,7 @@ public interface IMiscClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<BachsSupportedCurrencies>> GetSupportedCurrenciesAsync(
+    public Task<BachsResponse<BachsSupportedCurrencies>> GetSupportedCurrenciesAsync(
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
@@ -29,7 +29,7 @@ public interface IMiscClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<BachsBankInfo>> GetBanksAsync(
+    public Task<BachsResponse<BachsBankInfo>> GetBanksAsync(
         BachsCountry country = BachsCountry.NG,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -43,7 +43,7 @@ public interface IMiscClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<ResolveBankAccountResponse>> ResolveBankAccountAsync(
+    public Task<BachsResponse<ResolveBankAccountResponse>> ResolveBankAccountAsync(
         ResolveBankAccountRequest request,
         BachsRequestOptions requestOptions,
         CancellationToken cancellationToken = default

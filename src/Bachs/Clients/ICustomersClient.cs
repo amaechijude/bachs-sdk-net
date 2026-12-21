@@ -17,7 +17,7 @@ public interface ICustomersClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<Customer>> CreateAsync(
+    public Task<BachsResponse<Customer>> CreateAsync(
         CreateCustomerRequest request,
         BachsRequestOptions requestOptions,
         CancellationToken cancellationToken = default
@@ -31,7 +31,7 @@ public interface ICustomersClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<Customer>> GetAsync(
+    public Task<BachsResponse<Customer>> GetAsync(
         string customerId,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -44,7 +44,7 @@ public interface ICustomersClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<BachsList<Customer>>> ListAsync(
+    public Task<BachsResponse<BachsList<Customer>>> ListAsync(
         ListCustomersOptions? options = null,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -59,7 +59,7 @@ public interface ICustomersClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<Customer>> UpdateAsync(
+    public Task<BachsResponse<Customer>> UpdateAsync(
         string customerId,
         UpdateCustomerRequest request,
         BachsRequestOptions requestOptions,
@@ -74,7 +74,7 @@ public interface ICustomersClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<CustomerPortalSession>> CreatePortalSessionAsync(
+    public Task<BachsResponse<CustomerPortalSession>> CreatePortalSessionAsync(
         string customerId,
         BachsRequestOptions requestOptions,
         CancellationToken cancellationToken = default

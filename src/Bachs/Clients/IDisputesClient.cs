@@ -17,7 +17,7 @@ public interface IDisputesClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<Dispute>> GetAsync(
+    public Task<BachsResponse<Dispute>> GetAsync(
         string disputeId,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -30,7 +30,7 @@ public interface IDisputesClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<BachsList<Dispute>>> ListAsync(
+    public Task<BachsResponse<BachsList<Dispute>>> ListAsync(
         ListDisputesOptions? options = null,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -45,7 +45,7 @@ public interface IDisputesClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<Dispute>> UpdateEvidenceAsync(
+    public Task<BachsResponse<Dispute>> UpdateEvidenceAsync(
         string disputeId,
         UpdateDisputeEvidenceRequest request,
         BachsRequestOptions requestOptions,
@@ -60,7 +60,7 @@ public interface IDisputesClient
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    Task<BachsResponse<Dispute>> SubmitAsync(
+    public Task<BachsResponse<Dispute>> SubmitAsync(
         string disputeId,
         BachsRequestOptions requestOptions,
         CancellationToken cancellationToken = default
