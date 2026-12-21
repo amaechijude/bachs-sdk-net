@@ -387,8 +387,7 @@ public sealed class BachsClient : IBachsClient, IDisposable
         CancellationToken cancellationToken
     )
     {
-        // string = raw text, or a JSON string literal which we unwrap.
-        // ReadAsStringAsync honors the charset from Content-Type.
+        // string = raw text. ReadAsStringAsync honors the charset from Content-Type.
         if (typeof(TResponse) == typeof(string))
         {
             var text = await content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
@@ -399,8 +398,14 @@ public sealed class BachsClient : IBachsClient, IDisposable
         // Body is already buffered by HttpClient, so this does no network I/O.
         var bytes = await content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
 
+        var allowsEmptyOrNull = typeof(TResponse) == typeof(object);
         if (bytes.Length == 0)
         {
+            if (allowsEmptyOrNull)
+            {
+                return default!;
+            }
+
             throw new BachsSerializationException(
                 $"Response body was empty, but a non-null {typeof(TResponse).Name} was expected."
             );
@@ -416,9 +421,18 @@ public sealed class BachsClient : IBachsClient, IDisposable
             throw new BachsSerializationException(ex);
         }
 
-        return data
-            ?? throw new BachsSerializationException(
-                $"Response body was JSON null, but a non-null {typeof(TResponse).Name} was expected."
-            );
+        if (data is not null)
+        {
+            return data;
+        }
+
+        if (allowsEmptyOrNull)
+        {
+            return default!;
+        }
+
+        throw new BachsSerializationException(
+            $"Response body was JSON null, but a non-null {typeof(TResponse).Name} was expected."
+        );
     }
 }

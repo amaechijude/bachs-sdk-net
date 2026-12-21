@@ -1,6 +1,6 @@
 # Balances & Payout Schedule Settings Client
 
-The Balances client allows you to inspect account funds across all supported currencies, checking available, pending, and locked reserve funds, as well as configuring automated payout schedule preferences.
+The Balances client allows you to inspect account funds across all supported currencies, checking available, pending, and reserve balances, as well as configuring automated payout schedule preferences.
 
 - **Interface**: [`IBalancesClient`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Clients/IBalancesClient.cs)
 - **Implementation**: [`BalancesClient`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Clients/BalancesClient.cs)
@@ -15,9 +15,9 @@ The Balances client allows you to inspect account funds across all supported cur
 
 | Method | HTTP | Path | Description |
 |---|---|---|---|
-| [`GetBalancesAsync`](#1-retrieve-account-balances) | `GET` | `/v1/balances` | Retrieves multi-currency ledger balances (available, pending, locked). |
-| [`GetSettingsAsync`](#2-retrieve-balance-settings) | `GET` | `/v1/balances/settings` | Retrieves payout schedule settings and default destination. |
-| [`UpdateSettingsAsync`](#3-update-balance-settings) | `PATCH` | `/v1/balances/settings` | Updates automatic payout schedule and destination defaults. |
+| [`GetBalancesAsync`](#1-retrieve-account-balances) | `GET` | `/v1/balances` | Retrieves multi-currency ledger balances (available, pending, reserve) and reserve releases. |
+| [`GetSettingsAsync`](#2-retrieve-balance-settings) | `GET` | `/v1/balance_settings` | Retrieves automatic payout schedule settings per currency. |
+| [`UpdateSettingsAsync`](#3-update-balance-settings) | `POST` | `/v1/balance_settings` | Updates automatic payout schedule settings per currency. |
 
 ---
 
@@ -38,14 +38,15 @@ if (!response.IsSuccessStatusCode)
 
 var balance = response.Data;
 
-Console.WriteLine($"Total Consolidated (USD): ${balance.TotalUsd}");
+Console.WriteLine($"Account: {balance.AccountId}");
+Console.WriteLine($"Total Consolidated (USD): ${balance.TotalBalanceUsd}");
 
-foreach (var (currency, bucket) in balance.Currencies)
+foreach (var entry in balance.Balances)
 {
-    Console.WriteLine($"[{currency}]");
-    Console.WriteLine($"  Available: {bucket.Available}");
-    Console.WriteLine($"  Pending:   {bucket.Pending}");
-    Console.WriteLine($"  Locked:    {bucket.Locked}");
+    Console.WriteLine($"[{entry.Currency}]");
+    Console.WriteLine($"  Available: {entry.AvailableBalance}");
+    Console.WriteLine($"  Pending:   {entry.PendingBalance}");
+    Console.WriteLine($"  Reserve:   {entry.ReserveBalance}");
 }
 ```
 
@@ -83,8 +84,11 @@ if (!response.IsSuccessStatusCode)
 
 var settings = response.Data;
 
-Console.WriteLine($"Payout Schedule: {settings.PayoutSchedule}"); // 'manual', 'daily', 'weekly', 'monthly'
-Console.WriteLine($"Default Destination: {settings.DefaultDestinationId}");
+foreach (var (currency, schedule) in settings.ScheduleByCurrency)
+{
+    Console.WriteLine($"[{currency}] Interval: {schedule.Interval}, Payout Currency: {schedule.PayoutCurrency}");
+    Console.WriteLine($"  Next Run: {schedule.NextRunAt}");
+}
 ```
 
 ---
@@ -94,12 +98,21 @@ Console.WriteLine($"Default Destination: {settings.DefaultDestinationId}");
 ```csharp
 using Bachs.Common;
 using Bachs.Models.Balances;
+using Bachs.Models.Common;
 
 var response = await client.Balances.UpdateSettingsAsync(new BalanceSettings
 {
-    PayoutSchedule = "daily",
-    DefaultDestinationId = "dest_bank_998877"
-});
+    ScheduleByCurrency = new Dictionary<BachsCurrency, PayoutSchedule>
+    {
+        [BachsCurrency.NGN] = new PayoutSchedule
+        {
+            Currency = BachsCurrency.NGN,
+            PayoutCurrency = BachsCurrency.NGN,
+            Interval = "daily",
+            MinimumAmount = 50000.00m
+        }
+    }
+}, new BachsRequestOptions());
 if (!response.IsSuccessStatusCode)
 {
     // Handle the error: log it and take the appropriate action (return, retry, or surface it).
@@ -109,54 +122,45 @@ if (!response.IsSuccessStatusCode)
 
 var updated = response.Data;
 
-Console.WriteLine($"Updated Schedule to: {updated.PayoutSchedule}");
+Console.WriteLine($"Updated schedules: {updated.ScheduleByCurrency.Count}");
 ```
 
-### Low balance alerts
-
-Set one available-balance threshold per currency. The amount is represented by
-`BachsPrice` and serialized as a decimal string, never as minor units. Updating
-one currency leaves other currency alerts unchanged; set a currency's value to
-`null` to turn its alert off. Use an API key with `balance:write` permission to
-change alerts and `balance:read` to retrieve them.
-
-```csharp
-using Bachs.Models.Balances;
-
-var response = await client.Balances.UpdateSettingsAsync(new BalanceSettings
-{
-    LowBalanceAlertByCurrency = new Dictionary<string, BalanceAlertThreshold?>
-    {
-        ["NGN"] = new() { Threshold = 50000.00m },
-        ["USD"] = null // Turn off the USD alert.
-    }
-}, new BachsRequestOptions());
-```
-
-Read configured thresholds from `BalanceSettings.LowBalanceAlertByCurrency`.
-Currencies without an alert are absent from the returned dictionary. Alerts are
-available in the dashboard and API, and can also produce a
-`balance_alert.triggered` webhook; use that webhook as the source of truth for
-fulfilment or other follow-up actions.
+> **Note:** Low-balance alerts can also emit the `balance_alert.triggered` webhook event — see [Webhooks](webhooks.md) for handling `BalanceAlertTriggeredEvent` / `BalanceAlertEventData`.
 
 ---
 
 ## Models
 
 ### [`Balance`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Models/Balances/Balance.cs)
-- `Currencies` (`IReadOnlyDictionary<string, BalanceBucket>`): Dictionary mapping currency codes (e.g. `USD`, `NGN`, `EUR`) to their balance breakdown.
-- `TotalUsd` (`BachsPrice?`): Consolidated portfolio balance converted to USD.
+- `AccountId` (`string`): Identifier of the account holding these balances.
+- `Balances` (`IReadOnlyList<CurrencyBalance>`): Per-currency balance breakdowns.
+- `TotalBalanceUsd` (`BachsPrice`): Consolidated balance converted to USD.
+- `PendingSettlementsByDay` (`JsonElement?`): Raw pending settlement breakdown by day, if returned.
+- `ReserveReleaseByDay` (`IReadOnlyList<ReserveReleaseByDay>`): Scheduled reserve releases by day.
 
-### [`BalanceBucket`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Models/Balances/Balance.cs)
-- `Available` (`BachsPrice`): Liquid funds available immediately for payouts or conversions.
-- `Pending` (`BachsPrice`): In-transit settlements from recent customer charges.
-- `Locked` (`BachsPrice`): Funds held for ongoing dispute resolutions or collateral reserves.
-- `Currency` (`BachsCurrency`): ISO currency code (e.g. `BachsCurrency.USD`).
+### [`CurrencyBalance`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Models/Balances/Balance.cs)
+- `Currency` (`BachsCurrency`): Currency code (e.g. `BachsCurrency.USD`, `BachsCurrency.NGN`).
+- `AvailableBalance` (`BachsPrice`): Liquid funds available immediately for payouts or conversions.
+- `PendingBalance` (`BachsPrice`): In-transit settlements from recent customer charges.
+- `ReserveBalance` (`BachsPrice`): Funds held in reserve (defaults to `BachsPrice.Zero`).
+
+### [`ReserveReleaseByDay`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Models/Balances/Balance.cs)
+- `Date` (`DateTimeOffset`): Scheduled release date.
+- `Currency` (`BachsCurrency`): Currency code.
+- `Total` (`BachsPrice`): Total amount releasing on `Date`.
 
 ### [`BalanceSettings`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Models/Balances/Balance.cs)
-- `PayoutSchedule` (`string?`): Automation cadence (`manual`, `daily`, `weekly`, `monthly`).
-- `DefaultDestinationId` (`string?`): The target [`PayoutDestination`](payouts.md#payout-destinations-client) ID for automatic sweep withdrawals.
-- `LowBalanceAlertByCurrency` (`IReadOnlyDictionary<string, BalanceAlertThreshold?>?`): Optional thresholds by currency; use a `null` value to disable an alert.
+- `ScheduleByCurrency` (`IReadOnlyDictionary<BachsCurrency, PayoutSchedule>`): Automatic payout schedules keyed by currency.
 
-### [`BalanceAlertThreshold`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Models/Balances/Balance.cs)
-- `Threshold` (`BachsPrice`): Available-balance threshold below which an alert is triggered.
+### [`PayoutSchedule`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Models/Balances/Balance.cs)
+- `Currency` (`BachsCurrency`): Source balance currency.
+- `PayoutCurrency` (`BachsCurrency`): Target payout currency.
+- `Interval` (`string`): Automation cadence (e.g. `manual`, `daily`, `weekly`, `monthly`).
+- `WeeklyPayoutDays` (`IReadOnlyList<string>?`): Days of the week for weekly schedules.
+- `MonthlyPayoutDays` (`IReadOnlyList<int>?`): Days of the month for monthly schedules.
+- `AnchorHourUtc` (`int?`): UTC hour when scheduled payouts run.
+- `MinimumAmount` (`BachsPrice?`): Minimum balance required to trigger a payout.
+- `NextRunAt` (`DateTimeOffset?`): Next scheduled payout timestamp.
+- `LastRunAt` (`DateTimeOffset?`): Most recent payout execution timestamp.
+- `LastWithdrawalId` (`string?`): Identifier of the most recent withdrawal.
+- `DisabledReason` (`string?`): Reason the schedule is disabled, if applicable.

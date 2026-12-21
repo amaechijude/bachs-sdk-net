@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Bachs.Models.Common;
@@ -95,7 +96,14 @@ public sealed record Payment
 
     [JsonIgnore]
     public DateTimeOffset? TransactionDateOffset =>
-        DateTimeOffset.TryParse(TransactionDate, out var result) ? result : null;
+        DateTimeOffset.TryParse(
+            TransactionDate,
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.RoundtripKind | DateTimeStyles.AssumeUniversal,
+            out var result
+        )
+            ? result
+            : null;
 
     /// <summary>Gets when the charge completed, or <c>null</c> if it has not.</summary>
     [JsonPropertyName("completed_at")]
@@ -103,7 +111,14 @@ public sealed record Payment
 
     [JsonIgnore]
     public DateTimeOffset? CompletedAtOffset =>
-        DateTimeOffset.TryParse(CompletedAt, out var result) ? result : null;
+        DateTimeOffset.TryParse(
+            CompletedAt,
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.RoundtripKind | DateTimeStyles.AssumeUniversal,
+            out var result
+        )
+            ? result
+            : null;
 
     /// <summary>Gets the payment method used, or <c>null</c> if none was selected yet.</summary>
     [JsonPropertyName("payment_method")]
@@ -135,11 +150,11 @@ public sealed record BachsPaymentMethod
 
     /// <summary>Gets the card brand (e.g. <c>mastercard</c>); <c>null</c> for non-card methods.</summary>
     [JsonPropertyName("brand")]
-    public string Brand { get; init; } = string.Empty;
+    public string? Brand { get; init; }
 
     /// <summary>Gets the last four card digits; <c>null</c> for non-card methods.</summary>
     [JsonPropertyName("last4")]
-    public string Last4 { get; init; } = string.Empty;
+    public string? Last4 { get; init; }
 }
 
 /// <summary>

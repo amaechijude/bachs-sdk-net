@@ -137,4 +137,108 @@ public sealed class BachsClientTests
             handler.LastRequest.Headers.GetValues("X-Account-Id").First()
         );
     }
+
+    [Fact]
+    public async Task DeleteAsync_ReturnsSuccess_WhenResponseIs204NoContent()
+    {
+        var handler = new MockHttpMessageHandler
+        {
+            ResponseToReturn = new HttpResponseMessage(HttpStatusCode.NoContent),
+        };
+
+        var client = new BachsClient(
+            new HttpClient(handler),
+            new BachsClientOptions { ApiKey = "sk_sandbox_testkey123" }
+        );
+
+        var result = await client.Webhooks.DeleteEndpointAsync("wh_123");
+
+        Assert.True(result.IsSuccessStatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, result.StatusCode);
+        Assert.Null(result.Data);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_ReturnsSuccess_WhenResponseBodyIsJsonNull()
+    {
+        var handler = new MockHttpMessageHandler
+        {
+            ResponseToReturn = new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("null", Encoding.UTF8, "application/json"),
+            },
+        };
+
+        var client = new BachsClient(
+            new HttpClient(handler),
+            new BachsClientOptions { ApiKey = "sk_sandbox_testkey123" }
+        );
+
+        var result = await client.PayoutDestinations.DeleteAsync("dest_123");
+
+        Assert.True(result.IsSuccessStatusCode);
+        Assert.Equal(HttpStatusCode.OK, result.StatusCode);
+        Assert.Null(result.Data);
+    }
+
+    [Fact]
+    public async Task MiscClient_GetSupportedCurrenciesAsync_DeserializesWrapperModel()
+    {
+        var handler = new MockHttpMessageHandler
+        {
+            ResponseToReturn = new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(
+                    """{"fiat":["USD","NGN"],"crypto":["USDC_BASE","FUTURE_TOKEN"]}""",
+                    Encoding.UTF8,
+                    "application/json"
+                ),
+            },
+        };
+
+        var client = new BachsClient(
+            new HttpClient(handler),
+            new BachsClientOptions { ApiKey = "sk_sandbox_testkey123" }
+        );
+
+        var result = await client.Misc.GetSupportedCurrenciesAsync();
+
+        Assert.True(result.IsSuccessStatusCode);
+        Assert.NotNull(result.Data);
+        Assert.Equal([BachsCurrency.USD, BachsCurrency.NGN], result.Data.Fiat);
+        Assert.Equal([BachsCurrency.USDC_BASE, BachsCurrency.Unknown], result.Data.Crypto);
+        Assert.Equal("/v1/currencies/supported", handler.LastRequest?.RequestUri?.AbsolutePath);
+    }
+
+    [Fact]
+    public async Task MiscClient_GetBanksAsync_DeserializesWrapperModel_AndUsesCountryEnum()
+    {
+        var handler = new MockHttpMessageHandler
+        {
+            ResponseToReturn = new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(
+                    """{"country":"NG","banks":[{"name":"Access Bank","code":"044"}]}""",
+                    Encoding.UTF8,
+                    "application/json"
+                ),
+            },
+        };
+
+        var client = new BachsClient(
+            new HttpClient(handler),
+            new BachsClientOptions { ApiKey = "sk_sandbox_testkey123" }
+        );
+
+        var result = await client.Misc.GetBanksAsync(BachsCountry.NG);
+
+        Assert.True(result.IsSuccessStatusCode);
+        Assert.NotNull(result.Data);
+        Assert.Equal("NG", result.Data.Country);
+        Assert.Single(result.Data.Banks);
+        Assert.Equal("Access Bank", result.Data.Banks[0].Name);
+        Assert.Equal("044", result.Data.Banks[0].Code);
+        Assert.Equal("/v1/reference/banks", handler.LastRequest?.RequestUri?.AbsolutePath);
+        Assert.Equal("?country=NG", handler.LastRequest?.RequestUri?.Query);
+    }
 }

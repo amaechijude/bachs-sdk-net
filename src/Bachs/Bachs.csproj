@@ -3,8 +3,8 @@
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <!-- NuGet Package Properties -->
     <PackageId>Bachs.Sdk</PackageId>
-    <Version>2.0.1</Version>
-    <PackageReleaseNotes>Patch release: standalone webhook validation via DI, raw-byte validation surface, and migration guidance. See the changelog: https://github.com/amaechijude/bachs-sdk-net/blob/main/CHANGELOG.md</PackageReleaseNotes>
+    <Version>3.0.0</Version>
+    <PackageReleaseNotes>Major release: updated Payment, Balance, MiscClient, and serialization APIs to match the Bachs API, added BachsPrice.Zero and null-safe BachsPrice deserialization, and added the balance_alert.triggered webhook. See the changelog: https://github.com/amaechijude/bachs-sdk-net/blob/main/CHANGELOG.md</PackageReleaseNotes>
     <Title>Bachs SDK for .NET</Title>
     <Authors>Amaechi Ugwu</Authors>
     <Copyright>Copyright (c) Amaechi Ugwu 2026</Copyright>

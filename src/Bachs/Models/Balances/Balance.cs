@@ -34,7 +34,7 @@ public sealed record CurrencyBalance
     public BachsPrice PendingBalance { get; init; }
 
     [JsonPropertyName("reserve_balance")]
-    public BachsPrice ReserveBalance { get; init; } = new BachsPrice(0);
+    public BachsPrice ReserveBalance { get; init; } = BachsPrice.Zero;
 }
 
 public sealed record ReserveReleaseByDay

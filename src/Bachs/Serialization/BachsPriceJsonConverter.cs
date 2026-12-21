@@ -20,6 +20,7 @@ public sealed class BachsPriceJsonConverter : JsonConverter<BachsPrice>
 
         if (reader.TokenType != JsonTokenType.String)
         {
+            reader.Skip();
             return BachsPrice.Zero;
         }
 

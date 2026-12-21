@@ -2,6 +2,40 @@
 
 Notable changes to Bachs.Sdk are recorded here.
 
+## [3.0.0] - 2026-12-21
+
+### Breaking changes
+
+- `IMiscClient.GetSupportedCurrenciesAsync(...)` now returns `Task<BachsResponse<BachsSupportedCurrencies>>` instead of `Task<BachsResponse<IReadOnlyList<string>>>`.
+- `IMiscClient.GetBanksAsync(...)` now accepts `BachsCountry country = BachsCountry.NG` instead of `string country = "NG"` and returns `Task<BachsResponse<BachsBankInfo>>` instead of `Task<BachsResponse<IReadOnlyList<BankInfo>>>`.
+- Removed `BankInfo` (replaced by `BachsBankInfo` and `BachsBank`).
+- Updated `Payment` to match the API schema and removed `PaymentFees` (replaced/renamed fields including `PaymentMethod` as `BachsPaymentMethod?` with nullable `Brand`/`Last4`, `FeePaidBy`, `Meta`, `TransactionDate`/`TransactionDateOffset`, `CompletedAt`/`CompletedAtOffset`, `Source`, and `Outcome`).
+- Updated `Balance` and `BalanceSettings` and removed `BalanceBucket` (replaced by `CurrencyBalance`, `Balance.Balances`, `Balance.TotalBalanceUsd`, and `BalanceSettings.ScheduleByCurrency`).
+- Changed `BachsJsonSerializer.DeserializeAsync<T>` to return `ValueTask<T?>` instead of `Task<T?>`.
+- Removed the unused generic type parameter on `BachsResponse<T>.Success<TResponse>(...)` (now `BachsResponse<T>.Success(...)`).
+- Changed `BachsSerializationException` constructors from `(Exception)` to `(JsonException)` and `(string)`.
+- Changed `BachsPagination.Total` from `int?` to `int`.
+- Added `BachsCurrency.Unknown = 0` and expanded `BachsCurrency` alphabetically, which shifts underlying integer values of existing enum members.
+
+### Added
+
+- Added `BachsPrice.Zero` static property.
+- Added the `balance_alert.triggered` webhook event (`BalanceAlertEventData` and `BalanceAlertTriggeredEvent`).
+- Added `BachsCountry` enum, expanded `BachsCurrency` enum, and added `BachsCurrencyEnumConverter` (unrecognized currency codes deserialize to `BachsCurrency.Unknown`).
+
+### Changed
+
+- Moved `ListPaymentsOptions` and `PayoutDestinationsClient` / `IPayoutDestinationsClient` into dedicated files.
+- Added explicit `public` access modifiers to client interface methods.
+
+### Fixed
+
+- Fixed JSON deserialization errors when a `BachsPrice` value is `null`, non-string, or cannot be parsed by defaulting to `BachsPrice.Zero` in `BachsPriceJsonConverter` (commit `590b96f`).
+- Fixed `MiscClient` response deserialization by returning `BachsSupportedCurrencies` and `BachsBankInfo` wrapper models (commit `65d03c9`).
+- Fixed `BachsClient.DeleteAsync` failing with `BachsSerializationException` on empty (`204 No Content`) or JSON `null` success responses when `TResponse` is `object?`.
+- Fixed `BachsPaymentMethod.Brand` and `BachsPaymentMethod.Last4` nullability (`string?`).
+- Fixed `Payment.TransactionDateOffset` and `Payment.CompletedAtOffset` to parse using `CultureInfo.InvariantCulture`.
+
 ## [2.0.1] - 2026-12-16
 
 ### Changed

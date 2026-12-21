@@ -15,9 +15,9 @@ The Misc client provides reference and lookup utilities, such as listing support
 
 | Method | HTTP | Path | Description |
 |---|---|---|---|
-| [`GetSupportedCurrenciesAsync`](#1-list-supported-currencies) | `GET` | `/v1/currencies` | Returns a list of currency codes supported for processing and payouts. |
-| [`GetBanksAsync`](#2-query-financial-institutions) | `GET` | `/v1/banks?country={country}` | Retrieves financial institutions and central bank routing codes for a country. |
-| [`ResolveBankAccountAsync`](#3-resolve-bank-account-name) | `POST` | `/v1/resolve-account` | Validates a bank account number and resolves the account holder's legal name. |
+| [`GetSupportedCurrenciesAsync`](#1-list-supported-currencies) | `GET` | `/v1/currencies/supported` | Returns fiat and crypto currencies supported for processing and payouts. |
+| [`GetBanksAsync`](#2-query-financial-institutions) | `GET` | `/v1/reference/banks?country={country}` | Retrieves financial institutions and central bank routing codes for a country. |
+| [`ResolveBankAccountAsync`](#3-resolve-bank-account-name) | `POST` | `/v1/misc/bank-accounts/resolve` | Validates a bank account number and resolves the account holder's legal name. |
 
 ---
 
@@ -38,10 +38,16 @@ if (!response.IsSuccessStatusCode)
 
 var currencies = response.Data;
 
-Console.WriteLine("Supported Currencies:");
-foreach (var cur in currencies)
+Console.WriteLine("Supported Fiat Currencies:");
+foreach (var cur in currencies.Fiat)
 {
     Console.WriteLine($" - {cur}"); // e.g. USD, EUR, NGN, GBP
+}
+
+Console.WriteLine("Supported Crypto Currencies:");
+foreach (var cur in currencies.Crypto)
+{
+    Console.WriteLine($" - {cur}"); // e.g. USDC_BASE, USDT_TRC20
 }
 ```
 
@@ -49,10 +55,12 @@ foreach (var cur in currencies)
 
 ### 2. Query Financial Institutions / Banks
 
-Look up bank routing codes (default country is `"NG"`):
+Look up bank routing codes using `BachsCountry` (default is `BachsCountry.NG`):
 
 ```csharp
-var response = await client.Misc.GetBanksAsync("NG");
+using Bachs.Models.Common;
+
+var response = await client.Misc.GetBanksAsync(BachsCountry.NG);
 if (!response.IsSuccessStatusCode)
 {
     // Handle the error: log it and take the appropriate action (return, retry, or surface it).
@@ -60,9 +68,10 @@ if (!response.IsSuccessStatusCode)
     return;
 }
 
-var banks = response.Data;
+var bankInfo = response.Data;
 
-foreach (var bank in banks)
+Console.WriteLine($"Country: {bankInfo.Country}");
+foreach (var bank in bankInfo.Banks)
 {
     Console.WriteLine($"Bank: {bank.Name} (Code: {bank.Code})");
 }
@@ -100,8 +109,16 @@ Console.WriteLine($"Bank Code:      {resolution.BankCode}");
 
 ## Models
 
-### [`BankInfo`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Models/Misc/MiscModels.cs)
-- `Code` (`string`): Institutional sorting/routing code.
+### [`BachsSupportedCurrencies`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Models/Misc/BachsSupportedCurrencies.cs)
+- `Fiat` (`IReadOnlyList<BachsCurrency>`): Supported fiat currencies.
+- `Crypto` (`IReadOnlyList<BachsCurrency>`): Supported cryptocurrency/network pairs.
+
+### [`BachsBankInfo`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Models/Misc/BachsBankInfo.cs)
+- `Country` (`string`): ISO 3166-1 alpha-2 country code (e.g. `NG`).
+- `Banks` (`IReadOnlyList<BachsBank>`): Available banks and payment institutions.
+
+### [`BachsBank`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Models/Misc/BachsBankInfo.cs)
+- `Code` (`string`): Institutional sorting/routing code (e.g. `044`).
 - `Name` (`string`): Commercial bank or financial institution name.
 
 ### [`ResolveBankAccountRequest`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Models/Misc/MiscModels.cs)

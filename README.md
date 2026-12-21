@@ -4,9 +4,9 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-## Version 2.0.1
+## Version 3.0.0
 
-Version 2.0.1 targets .NET 10 and .NET 11 (the .NET 8 and .NET 9 targets were dropped in 2.0.0). This patch adds standalone webhook validation: `IWebhookEventValidator` is registered as a singleton that never creates an `HttpClient`, so handlers that only validate webhooks can switch from `IWebhooksClient` without changing their validation calls. Validation uses raw `byte[]` payloads throughout. See the [migration guide](docs/clients/webhooks.md#migrating-from-iwebhooksclient-to-iwebhookeventvalidator) and the [changelog](CHANGELOG.md) for details.
+Version 3.0.0 targets .NET 10 and .NET 11 (the .NET 8 and .NET 9 targets were dropped in 2.0.0). This major release updates the `Payment`, `Balance`, and `MiscClient` APIs to match the Bachs API, adds `BachsPrice.Zero` with null-safe `BachsPrice` deserialization, expands `BachsCurrency` (with `BachsCurrency.Unknown` fallback) and adds `BachsCountry`, adds the `balance_alert.triggered` webhook event, and fixes empty-body `DELETE` responses. See the [changelog](CHANGELOG.md) for all breaking changes and details.
 
 ## Disclaimer
 
@@ -44,13 +44,13 @@ Issues related to the SDK should be reported in this repository, not to Bachs su
 Install the package via NuGet CLI:
 
 ```bash
-dotnet add package Bachs.Sdk --version 2.0.1
+dotnet add package Bachs.Sdk --version 3.0.0
 ```
 
 Or via Package Manager Console in Visual Studio:
 
 ```powershell
-Install-Package Bachs.Sdk -Version 2.0.1
+Install-Package Bachs.Sdk -Version 3.0.0
 ```
 
 Omit the version flag to install the latest published release.

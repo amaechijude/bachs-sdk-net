@@ -38,11 +38,11 @@ if (!response.IsSuccessStatusCode)
 var payment = response.Data;
 
 Console.WriteLine($"Payment ID: {payment.Id}");
-Console.WriteLine($"Status: {payment.Status}");             // 'succeeded', 'failed', 'pending'
+Console.WriteLine($"Status: {payment.Status}");                   // 'incomplete', 'succeeded', etc.
 Console.WriteLine($"Amount: {payment.Amount} {payment.Currency}");
-Console.WriteLine($"Payment Method: {payment.PaymentMethod}"); // 'card', 'bank_transfer', etc.
-Console.WriteLine($"Gross Fee: {payment.Fees?.Amount} {payment.Currency}");
-Console.WriteLine($"Settled Net: {payment.Amount - (payment.Fees?.Amount ?? 0m)}");
+Console.WriteLine($"Payment Method: {payment.PaymentMethod?.Type}");
+Console.WriteLine($"Fee: {payment.Fee} (VAT: {payment.Vat})");
+Console.WriteLine($"Settlement Amount: {payment.SettlementAmount}");
 ```
 
 ---
@@ -69,7 +69,7 @@ var payments = response.Data;
 
 foreach (var tx in payments.Items)
 {
-    Console.WriteLine($"Charge {tx.Id}: {tx.Amount:C2} {tx.Currency} ({tx.Status}) at {tx.CreatedAt:g}");
+    Console.WriteLine($"Charge {tx.Id}: {tx.Amount} {tx.Currency} ({tx.Status}) at {tx.TransactionDateOffset:g}");
 }
 ```
 
@@ -78,18 +78,53 @@ foreach (var tx in payments.Items)
 ## Models
 
 ### [`Payment`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Models/Payments/Payment.cs)
-- `Id` (`string`): Starts with `ch_`.
-- `Amount` (`BachsPrice`): Transaction monetary amount parsed with high precision.
-- `Currency` (`BachsCurrency`): Three-letter ISO currency code (e.g., `BachsCurrency.USD`, `BachsCurrency.NGN`).
-- `Status` (`string`): `succeeded`, `pending`, `failed`, or `refunded`.
-- `CustomerId` (`string?`): Associated customer identifier (`cus_...`).
-- `PaymentMethod` (`string?`): Type of instrument used (`card`, `bank_transfer`, `ussd`, `mobile_money`).
-- `Fees` (`PaymentFees?`): Breakdown of processing fees.
-- `CreatedAt` (`DateTimeOffset`): Timestamp of transaction execution.
+- `Id` (`string`): Unique charge identifier (e.g. `ch_...`).
+- `Reference` (`string`): Merchant's reference for the charge, if supplied.
+- `Status` (`string`): Charge status (e.g. `incomplete`, `succeeded`).
+- `Substatus` (`string?`): Additional status detail, if any.
+- `FailureMessage` (`string?`): Failure message when the charge failed.
+- `IsRefundable` (`bool`): Whether the charge can currently be refunded.
+- `Amount` (`BachsPrice`): Amount requested, in `Currency` (defaults to `BachsPrice.Zero` on `null`).
+- `Currency` (`BachsCurrency`): Charge currency code (e.g. `BachsCurrency.USD`, `BachsCurrency.NGN`).
+- `CustomerName` (`string?`): Customer's name.
+- `CustomerEmail` (`string?`): Customer's email address.
+- `AmountPaid` (`BachsPrice`): Amount paid so far.
+- `AmountRemaining` (`BachsPrice`): Amount still outstanding.
+- `SettlementAmount` (`BachsPrice`): Settlement amount.
+- `SettlementCurrency` (`BachsCurrency?`): Settlement currency code.
+- `Fee` (`BachsPrice`): Processing fee.
+- `Vat` (`BachsPrice`): VAT on the fee.
+- `PlatformFee` (`BachsPrice`): Platform fee, if applicable.
+- `DestinationAmount` (`BachsPrice`): Amount sent to the destination, if applicable.
+- `FeePaidBy` (`string?`): Who bears the fee (e.g. `merchant`), if specified.
+- `Meta` (`JsonElement?`): Merchant-supplied metadata.
+- `TransactionDate` (`string`) / `TransactionDateOffset` (`DateTimeOffset?`): Charge creation date string and parsed UTC/invariant offset.
+- `CompletedAt` (`string?`) / `CompletedAtOffset` (`DateTimeOffset?`): Charge completion date string and parsed UTC/invariant offset.
+- `PaymentMethod` (`BachsPaymentMethod?`): Payment method used, or `null` if none was selected yet.
+- `Description` (`string?`): Payment narration, when present.
+- `Source` (`BachsChargeSource?`): Origin of the charge.
+- `Outcome` (`BachsChargeOutcome?`): Summary of the charge's monetary outcome.
 
-### [`PaymentFees`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Models/Payments/Payment.cs)
-- `Amount` (`BachsPrice`): Processing fee deduction.
-- `Currency` (`BachsCurrency`): Fee currency code.
+### [`BachsPaymentMethod`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Models/Payments/Payment.cs)
+- `Type` (`string`): Method type (e.g. `ngn_card`, `ngn_bank_transfer`).
+- `Brand` (`string?`): Card brand (e.g. `mastercard`); `null` for non-card methods.
+- `Last4` (`string?`): Last four card digits; `null` for non-card methods.
+
+### [`BachsChargeSource`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Models/Payments/Payment.cs)
+- `Type` (`string`): Source type (e.g. `api`).
+- `CheckoutId` (`string`): Checkout session identifier (e.g. `chk_...`).
+- `Reference` (`string`): Merchant reference associated with the source.
+
+### [`BachsChargeOutcome`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Models/Payments/Payment.cs)
+- `AmountPaid` (`BachsPrice`): Amount paid.
+- `AmountRemaining` (`BachsPrice`): Amount still outstanding.
+- `RefundedAmount` (`BachsPrice`): Amount refunded so far.
+- `IsRefundable` (`bool`): Whether the charge can currently be refunded.
+
+### [`ListPaymentsOptions`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Models/Payments/ListPaymentsOptions.cs)
+- `CustomerId` (`string?`): Filter by customer ID.
+- `Status` (`string?`): Filter by payment status.
+- Inherits pagination properties (`Limit`, `Offset`) from `BachsListRequestOptions`.
 
 ---
 

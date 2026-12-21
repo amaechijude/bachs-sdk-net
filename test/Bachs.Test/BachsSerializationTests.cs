@@ -1,5 +1,8 @@
 using Bachs.Common;
+using Bachs.Models.Balances;
 using Bachs.Models.Common;
+using Bachs.Models.Conversions;
+using Bachs.Models.Payments;
 using Bachs.Models.Products;
 using Bachs.Models.Refunds;
 using Bachs.Models.Transfers;
@@ -128,5 +131,94 @@ public sealed class BachsSerializationTests
         var json = BachsJsonSerializer.Serialize(request);
 
         Assert.DoesNotContain("\"description\"", json);
+    }
+
+    [Theory]
+    [InlineData("""{"amount":null}""")]
+    [InlineData("""{"amount":""}""")]
+    [InlineData("""{"amount":"not-a-number"}""")]
+    [InlineData("""{"amount":true}""")]
+    [InlineData("""{"amount":{}}""")]
+    [InlineData("""{"amount":[1,2]}""")]
+    public void Deserializes_BachsPrice_NullNonStringOrInvalid_AsZero(string json)
+    {
+        var payment = BachsJsonSerializer.Deserialize<Payment>(json);
+
+        Assert.NotNull(payment);
+        Assert.Equal(BachsPrice.Zero, payment.Amount);
+    }
+
+    [Theory]
+    [InlineData("\"USD\"", BachsCurrency.USD)]
+    [InlineData("\"ngn\"", BachsCurrency.NGN)]
+    [InlineData("\"FUTURE_COIN\"", BachsCurrency.Unknown)]
+    [InlineData("null", BachsCurrency.Unknown)]
+    [InlineData("123", BachsCurrency.Unknown)]
+    public void Deserializes_BachsCurrency_CaseInsensitive_AndMapsUnknown(
+        string token,
+        BachsCurrency expected
+    )
+    {
+        var json = $$"""{"currency":{{token}}}""";
+
+        var payment = BachsJsonSerializer.Deserialize<Payment>(json);
+
+        Assert.NotNull(payment);
+        Assert.Equal(expected, payment.Currency);
+    }
+
+    [Fact]
+    public void Deserializes_NumericProperties_FromStringTokens()
+    {
+        var conversion = BachsJsonSerializer.Deserialize<Conversion>("""{"rate":"1550.25"}""");
+        var pagination = BachsJsonSerializer.Deserialize<BachsPagination>(
+            """{"limit":"20","offset":"0","returned":"5","total":"42","has_more":true}"""
+        );
+
+        Assert.NotNull(conversion);
+        Assert.Equal(1550.25m, conversion.Rate);
+        Assert.NotNull(pagination);
+        Assert.Equal(20, pagination.Limit);
+        Assert.Equal(42, pagination.Total);
+    }
+
+    [Fact]
+    public void Payment_ParsesDateOffsetsInvariantly_AndAllowsNullCardDetails()
+    {
+        var json = """
+            {
+                "id": "ch_123",
+                "transaction_date": "2026-12-21T10:30:00Z",
+                "completed_at": "2026-12-21T10:31:00+01:00",
+                "payment_method": {
+                    "type": "ngn_bank_transfer",
+                    "brand": null,
+                    "last4": null
+                }
+            }
+            """;
+
+        var payment = BachsJsonSerializer.Deserialize<Payment>(json);
+
+        Assert.NotNull(payment);
+        Assert.Equal(
+            new DateTimeOffset(2026, 12, 21, 10, 30, 0, TimeSpan.Zero),
+            payment.TransactionDateOffset
+        );
+        Assert.Equal(
+            new DateTimeOffset(2026, 12, 21, 10, 31, 0, TimeSpan.FromHours(1)),
+            payment.CompletedAtOffset
+        );
+        Assert.NotNull(payment.PaymentMethod);
+        Assert.Null(payment.PaymentMethod.Brand);
+        Assert.Null(payment.PaymentMethod.Last4);
+    }
+
+    [Fact]
+    public void CurrencyBalance_ReserveBalance_DefaultsToZero()
+    {
+        var balance = new CurrencyBalance();
+
+        Assert.Equal(BachsPrice.Zero, balance.ReserveBalance);
     }
 }
