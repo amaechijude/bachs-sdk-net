@@ -20,14 +20,14 @@ public sealed class MiscClient(IBachsClient bachsClient) : BaseClient(bachsClien
         );
 
     public Task<BachsResponse<BachsBankInfo>> GetBanksAsync(
-        string country = "NG",
+        BachsCountry country = BachsCountry.NG,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var path = BachsQueryBuilder.BuildUrl(
             "v1/reference/banks",
-            new Dictionary<string, string> { ["country"] = country }
+            new Dictionary<string, string> { ["country"] = country.ToString() }
         );
 
         return BachsClient.GetAsync<BachsBankInfo>(path, requestOptions, cancellationToken);

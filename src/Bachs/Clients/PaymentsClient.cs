@@ -24,14 +24,14 @@ public sealed class PaymentsClient(IBachsClient bachsClient)
         );
     }
 
-    public Task<BachsResponse<BachsList<BachsCharge>>> ListAsync(
+    public Task<BachsResponse<BachsList<Payment>>> ListAsync(
         ListPaymentsOptions? options = null,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var path = BachsQueryBuilder.BuildUrl("v1/payments", options?.ToQueryParameters());
-        return BachsClient.GetAsync<BachsList<BachsCharge>>(
+        return BachsClient.GetAsync<BachsList<Payment>>(
             path,
             requestOptions ?? options,
             cancellationToken

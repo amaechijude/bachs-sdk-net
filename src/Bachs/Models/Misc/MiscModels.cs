@@ -9,7 +9,7 @@ public sealed record PaymentMethodInfo
     public string Method { get; init; } = string.Empty;
 
     [JsonPropertyName("currencies")]
-    public IReadOnlyList<BachsCurrency> Currencies { get; init; } = Array.Empty<BachsCurrency>();
+    public IReadOnlyList<BachsCurrency> Currencies { get; init; } = [];
 }
 
 public sealed record ResolveBankAccountRequest

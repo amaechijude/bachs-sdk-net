@@ -7,6 +7,9 @@ namespace Bachs.Models.Common;
 [JsonConverter(typeof(BachsPriceJsonConverter))]
 public readonly record struct BachsPrice(decimal Value)
 {
+    /// <summary>Zero eg => 0.00.</summary>
+    public static BachsPrice Zero => new(0.00m);
+
     /// <summary>From minor units, e.g. 2999 cents => 29.99.</summary>
     public static BachsPrice FromMinorUnits(long cents) => new(cents / 100m);
 

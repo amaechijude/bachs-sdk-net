@@ -3,9 +3,9 @@ using System.Text.Json.Serialization;
 namespace Bachs.Common;
 
 /// <summary>
-/// Represents a paginated list of resources returned by the Bachs API.
+/// A paginated list of items returned by the Bachs API.
 /// </summary>
-/// <typeparam name="T">The type of items in the list.</typeparam>
+/// <typeparam name="T">The type of each item in the page.</typeparam>
 public sealed record BachsList<T>
 {
     /// <summary>

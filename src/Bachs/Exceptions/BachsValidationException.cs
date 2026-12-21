@@ -23,6 +23,5 @@ public sealed class BachsValidationException(
     /// <summary>
     /// Gets the list of field-level validation errors, if provided by the API.
     /// </summary>
-    public IReadOnlyList<BachsValidationError> ValidationErrors =>
-        Error?.Errors ?? Array.Empty<BachsValidationError>();
+    public IReadOnlyList<BachsValidationError> ValidationErrors => Error?.Errors ?? [];
 }

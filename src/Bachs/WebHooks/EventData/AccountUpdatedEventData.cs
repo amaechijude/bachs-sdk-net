@@ -11,5 +11,5 @@ public sealed record AccountUpdatedEventData
     public string Account { get; init; } = string.Empty;
 
     [JsonPropertyName("outstanding")]
-    public IReadOnlyList<string> Outstanding { get; init; } = Array.Empty<string>();
+    public IReadOnlyList<string> Outstanding { get; init; } = [];
 }

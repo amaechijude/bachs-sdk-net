@@ -30,7 +30,7 @@ public interface IMiscClient
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
     Task<BachsResponse<BachsBankInfo>> GetBanksAsync(
-        string country = "NG",
+        BachsCountry country = BachsCountry.NG,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );

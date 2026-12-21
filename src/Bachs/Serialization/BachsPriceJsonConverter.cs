@@ -18,30 +18,21 @@ public sealed class BachsPriceJsonConverter : JsonConverter<BachsPrice>
             return new BachsPrice(reader.GetDecimal());
         }
 
-        if (reader.TokenType == JsonTokenType.String)
+        if (reader.TokenType != JsonTokenType.String)
         {
-            var str = reader.GetString();
-            if (string.IsNullOrWhiteSpace(str))
-            {
-                return default;
-            }
-
-            if (
-                decimal.TryParse(
-                    str,
-                    NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,
-                    CultureInfo.InvariantCulture,
-                    out var v
-                )
-            )
-            {
-                return new BachsPrice(v);
-            }
-
-            throw new JsonException($"Unable to parse '{str}' as Price.");
+            return BachsPrice.Zero;
         }
 
-        throw new JsonException($"Invalid price value (token: {reader.TokenType}).");
+        return (
+            decimal.TryParse(
+                reader.GetString(),
+                NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,
+                CultureInfo.InvariantCulture,
+                out var value
+            )
+        )
+            ? new BachsPrice(value)
+            : BachsPrice.Zero;
     }
 
     public override void Write(

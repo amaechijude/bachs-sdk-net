@@ -14,7 +14,8 @@ public sealed class AccountsClient(IBachsClient bachsClient)
         CreateAccountRequest request,
         BachsRequestOptions requestOptions,
         CancellationToken cancellationToken = default
-    ) => BachsClient.PostAsync<CreateAccountRequest, Account>(
+    ) =>
+        BachsClient.PostAsync<CreateAccountRequest, Account>(
             "v1/accounts",
             request,
             requestOptions,

@@ -19,7 +19,7 @@ public sealed record WebhookEndpoint
     public string Url { get; init; } = string.Empty;
 
     [JsonPropertyName("events")]
-    public IReadOnlyList<string> Events { get; init; } = Array.Empty<string>();
+    public IReadOnlyList<string> Events { get; init; } = [];
 
     [JsonPropertyName("secret")]
     public string? Secret { get; init; }

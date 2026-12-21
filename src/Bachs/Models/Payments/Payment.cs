@@ -1,176 +1,113 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Bachs.Common;
 using Bachs.Models.Common;
 
 namespace Bachs.Models.Payments;
-
-/// <summary>
-/// Options for listing payments.
-/// </summary>
-public sealed class ListPaymentsOptions : BachsListRequestOptions
-{
-    /// <summary>
-    /// Filter by customer ID.
-    /// </summary>
-    public string? CustomerId { get; set; }
-
-    /// <summary>
-    /// Filter by payment status.
-    /// </summary>
-    public string? Status { get; set; }
-
-    public override IDictionary<string, string> ToQueryParameters()
-    {
-        var parameters = base.ToQueryParameters();
-        if (!string.IsNullOrWhiteSpace(CustomerId))
-        {
-            parameters["customer_id"] = CustomerId;
-        }
-        if (!string.IsNullOrWhiteSpace(Status))
-        {
-            parameters["status"] = Status;
-        }
-        return parameters;
-    }
-}
 
 /// <summary>
 /// Represents a payment or charge collected in Bachs.
 /// </summary>
 public sealed record Payment
 {
-    /// <summary>
-    /// Current status of the payment (e.g. <c>succeeded</c>).
-    /// </summary>
+    /// <summary>Gets the merchant's reference for the charge, if one was supplied.</summary>
+    [JsonPropertyName("reference")]
+    public string Reference { get; init; } = string.Empty;
+
+    /// <summary>Gets the unique charge identifier (e.g. <c>ch_...</c>).</summary>
+    [JsonPropertyName("id")]
+    public string Id { get; init; } = string.Empty;
+
+    /// <summary>Gets the charge status (e.g. <c>incomplete</c>, <c>succeeded</c>).</summary>
     [JsonPropertyName("status")]
     public string Status { get; init; } = string.Empty;
 
-    /// <summary>
-    /// Total amount of the payment, as a decimal string in <see cref="Currency"/> (e.g. <c>10.00</c>).
-    /// </summary>
-    [JsonPropertyName("amount")]
-    public BachsPrice Amount { get; init; }
+    /// <summary>Gets additional detail about the status, if any.</summary>
+    [JsonPropertyName("substatus")]
+    public string? Substatus { get; init; }
 
-    /// <summary>
-    /// Full name of the customer who made the payment.
-    /// </summary>
-    [JsonPropertyName("customer_name")]
-    public string CustomerName { get; init; } = string.Empty;
-
-    /// <summary>
-    /// Email address of the customer who made the payment.
-    /// </summary>
-    [JsonPropertyName("customer_email")]
-    public string CustomerEmail { get; init; } = string.Empty;
-
-    /// <summary>
-    /// ISO 4217 currency code of the payment (e.g. <c>USD</c>) <see cref="BachsCurrency"/>.
-    /// </summary>
-    [JsonPropertyName("currency")]
-    public BachsCurrency Currency { get; init; } = BachsCurrency.USD;
-
-    /// <summary>
-    /// Merchant-supplied reference for the payment, typically an order number (e.g. <c>order_9876</c>).
-    /// </summary>
-    [JsonPropertyName("reference")]
-    public string? Reference { get; init; }
-
-    /// <summary>
-    /// Unique identifier of the payment (e.g. <c>chrg_1a2b3c4d5e</c>).
-    /// </summary>
-    [JsonPropertyName("id")]
-    public string? Id { get; init; }
-
-    /// <summary>
-    /// Why the payment failed, in words you can show your customer. Null unless status is failed.
-    /// </summary>
+    /// <summary>Gets the failure message when the charge failed.</summary>
     [JsonPropertyName("failure_message")]
     public string? FailureMessage { get; init; }
 
-    /// <summary>
-    /// Indicates whether the payment can currently be refunded.
-    /// </summary>
+    /// <summary>Gets whether the charge can currently be refunded.</summary>
     [JsonPropertyName("is_refundable")]
-    public bool? IsRefundable { get; init; }
+    public bool IsRefundable { get; init; } = false;
 
-    /// <summary>
-    /// Amount that has been paid so far, as a decimal string in <see cref="BachsPrice"/>.
-    /// </summary>
+    /// <summary>Gets the amount requested, in <see cref="Currency"/>.</summary>
+    [JsonPropertyName("amount")]
+    public BachsPrice Amount { get; init; }
+
+    /// <summary>Gets the customer's name.</summary>
+    [JsonPropertyName("customer_name")]
+    public string? CustomerName { get; init; }
+
+    /// <summary>Gets the customer's email address.</summary>
+    [JsonPropertyName("customer_email")]
+    public string? CustomerEmail { get; init; }
+
+    /// <summary>Gets the amount paid so far.</summary>
     [JsonPropertyName("amount_paid")]
-    public BachsPrice? AmountPaid { get; init; }
+    public BachsPrice AmountPaid { get; init; }
 
-    /// <summary>
-    /// Amount still outstanding, as a decimal string in <see cref="BachsPrice"/>.
-    /// </summary>
+    /// <summary>Gets the amount still outstanding.</summary>
     [JsonPropertyName("amount_remaining")]
-    public BachsPrice? AmountRemaining { get; init; }
+    public BachsPrice AmountRemaining { get; init; }
 
-    /// <summary>
-    /// Amount that will be settled to the merchant, as a decimal string in <see cref="SettlementCurrency"/>.
-    /// </summary>
+    /// <summary>Gets the amount settled to the merchant, in <see cref="SettlementCurrency"/>.</summary>
     [JsonPropertyName("settlement_amount")]
-    public BachsPrice? SettlementAmount { get; init; }
+    public BachsPrice SettlementAmount { get; init; }
 
-    /// <summary>
-    /// ISO 4217 currency code in which the payment is settled (e.g. <c>USD</c>).
-    /// </summary>
-    [JsonPropertyName("settlement_currency")]
-    public BachsCurrency SettlementCurrency { get; init; } = BachsCurrency.USD;
-
-    /// <summary>
-    /// Processing fee charged for the payment, as a decimal string.
-    /// </summary>
+    /// <summary>Gets the fee charged.</summary>
     [JsonPropertyName("fee")]
     public BachsPrice Fee { get; init; }
 
-    /// <summary>
-    /// VAT applied to the fee, as a decimal string, or <c>null</c> if not applicable.
-    /// </summary>
+    /// <summary>Gets the VAT charged on the fee.</summary>
     [JsonPropertyName("vat")]
-    public string? Vat { get; init; }
+    public BachsPrice Vat { get; init; }
 
-    /// <summary>
-    /// Optional custom metadata attached to the payment, or <c>null</c> if none was provided.
-    /// </summary>
+    /// <summary>Gets the ISO currency code the customer pays in.</summary>
+    [JsonPropertyName("currency")]
+    public BachsCurrency Currency { get; init; }
+
+    /// <summary>Gets the ISO currency code used for settlement.</summary>
+    [JsonPropertyName("settlement_currency")]
+    public BachsCurrency? SettlementCurrency { get; init; }
+
+    /// <summary>Gets the platform fee, if applicable.</summary>
+    [JsonPropertyName("platform_fee")]
+    public BachsPrice PlatformFee { get; init; }
+
+    /// <summary>Gets the amount sent to the destination, if applicable.</summary>
+    [JsonPropertyName("destination_amount")]
+    public BachsPrice DestinationAmount { get; init; }
+
+    /// <summary>Gets who bears the fee (e.g. <c>merchant</c>), if specified.</summary>
+    [JsonPropertyName("fee_paid_by")]
+    public string? FeePaidBy { get; init; }
+
+    /// <summary>Gets the merchant-supplied metadata.</summary>
     [JsonPropertyName("meta")]
     public JsonElement? Meta { get; init; }
 
-    /// <summary>
-    /// Date and time (UTC) when the payment transaction was created.
-    /// </summary>
+    /// <summary>Gets string date when the charge was created.</summary>
     [JsonPropertyName("transaction_date")]
-    public DateTimeOffset? TransactionDate { get; init; }
+    public string TransactionDate { get; init; } = string.Empty;
 
-    /// <summary>
-    /// Date and time (UTC) when the payment was completed, or <c>null</c> if it has not completed.
-    /// </summary>
+    [JsonIgnore]
+    public DateTimeOffset? TransactionDateOffset =>
+        DateTimeOffset.TryParse(TransactionDate, out var result) ? result : null;
+
+    /// <summary>Gets when the charge completed, or <c>null</c> if it has not.</summary>
     [JsonPropertyName("completed_at")]
-    public DateTimeOffset? CompletedAt { get; init; }
+    public string? CompletedAt { get; init; }
 
-    /// <summary>
-    /// The fee charged by the platform for processing the payment.
-    /// </summary>
-    [JsonPropertyName("platform_fee")]
-    public BachsPrice? PlatformFee { get; init; }
+    [JsonIgnore]
+    public DateTimeOffset? CompletedAtOffset =>
+        DateTimeOffset.TryParse(CompletedAt, out var result) ? result : null;
 
-    /// <summary>
-    /// On a destination charge stated share-first, the amount the connected account receives, as a decimal string. Null on every other payment, including one whose split was stated fee-first.
-    /// </summary>
-    [JsonPropertyName("destination_amount")]
-    public BachsPrice? DestinationAmount { get; init; }
-
-    /// <summary>
-    /// How the payment was made. null when not recorded.
-    /// </summary>
+    /// <summary>Gets the payment method used, or <c>null</c> if none was selected yet.</summary>
     [JsonPropertyName("payment_method")]
-    public PaymentMethod? PaymentMethod { get; init; }
-
-    /// <summary>
-    /// Where the payment came from. null when there is no channel, checkout or reference, as on a virtual account deposit
-    /// </summary>
-    [JsonPropertyName("source")]
-    public PaymentSource? Source { get; init; }
+    public BachsPaymentMethod? PaymentMethod { get; init; }
 
     /// <summary>
     /// The payment narration, when there is one. For a bank transfer this is the sender's description, which is often blank.
@@ -178,52 +115,69 @@ public sealed record Payment
     [JsonPropertyName("description")]
     public string? Description { get; init; }
 
-    /// <summary>
-    /// Who Bachs's processing fee came from on this charge. merchant means it came out of the charge itself. platform means the platform's own balance covered it. Null until the charge settles, because the outcome is not decided before then.
-    ///Available options: merchant, platform
-    /// </summary>
-    [JsonPropertyName("fee_paid_by")]
-    public string? FeePaidBy { get; init; }
+    /// <summary>Gets where the charge originated.</summary>
+    [JsonPropertyName("source")]
+    public BachsChargeSource? Source { get; init; }
+
+    /// <summary>Gets the payment outcome summary.</summary>
+    [JsonPropertyName("outcome")]
+    public BachsChargeOutcome? Outcome { get; init; }
 }
 
-public sealed record PaymentMethod
+/// <summary>
+/// The payment method used for a charge.
+/// </summary>
+public sealed record BachsPaymentMethod
 {
-    /// <summary>
-    /// The payment rail, lowercased. A virtual account deposit or a checkout bank transfer in naira is ngn_bank_transfer
-    /// </summary>
+    /// <summary>Gets the method type (e.g. <c>ngn_card</c>, <c>ngn_bank_transfer</c>).</summary>
     [JsonPropertyName("type")]
     public string Type { get; init; } = string.Empty;
 
-    /// <summary>
-    /// The brand of the payment method, lowercased. For example, a Visa card will have brand visa. A Mastercard will have brand mastercard.
-    /// </summary>
+    /// <summary>Gets the card brand (e.g. <c>mastercard</c>); <c>null</c> for non-card methods.</summary>
     [JsonPropertyName("brand")]
-    public string? Brand { get; init; }
+    public string Brand { get; init; } = string.Empty;
 
-    /// <summary>
-    /// Last four digits of the payment method, if applicable (e.g., for card payments).
-    /// </summary>
+    /// <summary>Gets the last four card digits; <c>null</c> for non-card methods.</summary>
     [JsonPropertyName("last4")]
-    public string? Last4 { get; init; }
+    public string Last4 { get; init; } = string.Empty;
 }
 
-public sealed record PaymentSource
+/// <summary>
+/// Describes where a charge originated.
+/// </summary>
+public sealed record BachsChargeSource
 {
-    /// <summary>
-    /// The channel the payment came through.
-    /// </summary>
+    /// <summary>Gets the source type (e.g. <c>api</c>).</summary>
     [JsonPropertyName("type")]
     public string Type { get; init; } = string.Empty;
 
-    /// <summary>
-    /// The checkout that created the payment. Absent or null for a virtual account deposit.
-    /// </summary>
+    /// <summary>Gets the checkout session identifier (e.g. <c>chk_...</c>).</summary>
     [JsonPropertyName("checkout_id")]
-    public string? CheckoutId { get; init; }
+    public string CheckoutId { get; init; } = string.Empty;
 
-    /// <summary>
-    /// Your checkout reference, when one was supplied.
-    /// </summary>
+    /// <summary>Gets the merchant reference associated with the source.</summary>
     [JsonPropertyName("reference")]
-    public string? Reference { get; init; }
+    public string Reference { get; init; } = string.Empty;
+}
+
+/// <summary>
+/// Summarizes the monetary outcome of a charge.
+/// </summary>
+public sealed record BachsChargeOutcome
+{
+    /// <summary>Gets the amount paid.</summary>
+    [JsonPropertyName("amount_paid")]
+    public BachsPrice AmountPaid { get; init; }
+
+    /// <summary>Gets the amount still outstanding.</summary>
+    [JsonPropertyName("amount_remaining")]
+    public BachsPrice AmountRemaining { get; init; }
+
+    /// <summary>Gets the amount refunded so far.</summary>
+    [JsonPropertyName("refunded_amount")]
+    public BachsPrice RefundedAmount { get; init; }
+
+    /// <summary>Gets whether the charge can currently be refunded.</summary>
+    [JsonPropertyName("is_refundable")]
+    public bool IsRefundable { get; init; }
 }
