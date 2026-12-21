@@ -4,7 +4,7 @@
     <!-- NuGet Package Properties -->
     <PackageId>Bachs.Sdk</PackageId>
     <Version>3.0.0</Version>
-    <PackageReleaseNotes>Major release: updated Payment, Balance, MiscClient, and serialization APIs to match the Bachs API, added BachsPrice.Zero and null-safe BachsPrice deserialization, and added the balance_alert.triggered webhook. See the changelog: https://github.com/amaechijude/bachs-sdk-net/blob/main/CHANGELOG.md</PackageReleaseNotes>
+    <PackageReleaseNotes>Major release: updated Payment, Balance, MiscClient, and serialization APIs to match the Bachs API, converted BachsCurrency to a string-backed readonly record struct preserving unknown currency codes (with dictionary-key support), added BachsPrice.Zero and null-safe BachsPrice deserialization, and added the balance_alert.triggered webhook. See the changelog: https://github.com/amaechijude/bachs-sdk-net/blob/main/CHANGELOG.md</PackageReleaseNotes>
     <Title>Bachs SDK for .NET</Title>
     <Authors>Amaechi Ugwu</Authors>
     <Copyright>Copyright (c) Amaechi Ugwu 2026</Copyright>

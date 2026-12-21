@@ -206,7 +206,8 @@ public sealed class BachsClientTests
         Assert.True(result.IsSuccessStatusCode);
         Assert.NotNull(result.Data);
         Assert.Equal([BachsCurrency.USD, BachsCurrency.NGN], result.Data.Fiat);
-        Assert.Equal([BachsCurrency.USDC_BASE, BachsCurrency.Unknown], result.Data.Crypto);
+        Assert.Equal([BachsCurrency.USDC_BASE, new BachsCurrency("FUTURE_TOKEN")], result.Data.Crypto);
+        Assert.Equal("FUTURE_TOKEN", result.Data.Crypto[1].Code);
         Assert.Equal("/v1/currencies/supported", handler.LastRequest?.RequestUri?.AbsolutePath);
     }
 

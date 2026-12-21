@@ -53,7 +53,7 @@ public static class BachsJsonSerializer
             NumberHandling = JsonNumberHandling.AllowReadingFromString,
             Converters =
             {
-                new BachsCurrencyEnumConverter(),
+                new BachsCurrencyJsonConverter(),
                 new BachsErrorCodeJsonConverter(),
                 new JsonStringEnumConverter(),
                 new BachsPriceJsonConverter(),

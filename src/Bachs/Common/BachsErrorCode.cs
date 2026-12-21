@@ -134,7 +134,8 @@ public sealed class BachsErrorCodeJsonConverter : JsonConverter<BachsErrorCode>
     {
         if (reader.TokenType != JsonTokenType.String)
         {
-            throw new JsonException("An error code must be a JSON string.");
+            reader.Skip();
+            return BachsErrorCode.UNKNOWN;
         }
 
         var value = reader.GetString();

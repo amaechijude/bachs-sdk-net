@@ -29,6 +29,19 @@ public sealed class BachsSerializationTests
         Assert.Equal("A newer API error", unknownError.Detail);
     }
 
+    [Theory]
+    [InlineData("""{"error_code":null,"detail":"Null code"}""")]
+    [InlineData("""{"error_code":123,"detail":"Numeric code"}""")]
+    [InlineData("""{"error_code":{},"detail":"Object code"}""")]
+    [InlineData("""{"error_code":[1,2],"detail":"Array code"}""")]
+    public void Deserializes_BachsErrorCode_NonString_AsUnknown(string json)
+    {
+        var error = BachsJsonSerializer.Deserialize<BachsError>(json);
+
+        Assert.NotNull(error);
+        Assert.Equal(BachsErrorCode.UNKNOWN, error.ErrorCode);
+    }
+
     [Fact]
     public void Serializes_DecimalAmount_AsTwoDecimalPlacesString()
     {
@@ -149,14 +162,16 @@ public sealed class BachsSerializationTests
     }
 
     [Theory]
-    [InlineData("\"USD\"", BachsCurrency.USD)]
-    [InlineData("\"ngn\"", BachsCurrency.NGN)]
-    [InlineData("\"FUTURE_COIN\"", BachsCurrency.Unknown)]
-    [InlineData("null", BachsCurrency.Unknown)]
-    [InlineData("123", BachsCurrency.Unknown)]
-    public void Deserializes_BachsCurrency_CaseInsensitive_AndMapsUnknown(
+    [InlineData("\"USD\"", "USD")]
+    [InlineData("\"ngn\"", "ngn")]
+    [InlineData("\"future_coin\"", "future_coin")]
+    [InlineData("null", "")]
+    [InlineData("123", "")]
+    [InlineData("{}", "")]
+    [InlineData("[1,2]", "")]
+    public void Deserializes_BachsCurrency_PreservesRawString_AndFallsBackToUnknown(
         string token,
-        BachsCurrency expected
+        string expectedCode
     )
     {
         var json = $$"""{"currency":{{token}}}""";
@@ -164,7 +179,47 @@ public sealed class BachsSerializationTests
         var payment = BachsJsonSerializer.Deserialize<Payment>(json);
 
         Assert.NotNull(payment);
-        Assert.Equal(expected, payment.Currency);
+        Assert.Equal(expectedCode, payment.Currency.Code);
+        Assert.Equal(string.IsNullOrEmpty(expectedCode), payment.Currency.IsEmpty);
+    }
+
+    [Fact]
+    public void BachsCurrency_Equality_IsCaseInsensitive()
+    {
+        Assert.Equal(BachsCurrency.NGN, new BachsCurrency("ngn"));
+        Assert.Equal(BachsCurrency.USD, (BachsCurrency)"usd");
+        Assert.NotEqual(BachsCurrency.NGN, BachsCurrency.USD);
+        Assert.Equal(BachsCurrency.Unknown, new BachsCurrency(null));
+        Assert.True(BachsCurrency.Unknown.IsEmpty);
+    }
+
+    [Fact]
+    public void BalanceSettings_RoundTrips_ScheduleByCurrency_WithKnownAndDistinctUnknownKeys()
+    {
+        var json = """
+            {
+                "schedule_by_currency": {
+                    "NGN": { "currency": "NGN", "payout_currency": "NGN", "interval": "daily" },
+                    "FUTURE_ONE": { "currency": "FUTURE_ONE", "payout_currency": "USD", "interval": "weekly" },
+                    "future_two": { "currency": "future_two", "payout_currency": "future_two", "interval": "monthly" }
+                }
+            }
+            """;
+
+        var settings = BachsJsonSerializer.Deserialize<BalanceSettings>(json);
+
+        Assert.NotNull(settings);
+        Assert.Equal(3, settings.ScheduleByCurrency.Count);
+        Assert.Equal("daily", settings.ScheduleByCurrency[BachsCurrency.NGN].Interval);
+        Assert.Equal("weekly", settings.ScheduleByCurrency["FUTURE_ONE"].Interval);
+        Assert.Equal("FUTURE_ONE", settings.ScheduleByCurrency["FUTURE_ONE"].Currency.Code);
+        Assert.Equal("monthly", settings.ScheduleByCurrency["future_two"].Interval);
+        Assert.Equal("future_two", settings.ScheduleByCurrency["future_two"].Currency.Code);
+
+        var serialized = BachsJsonSerializer.Serialize(settings);
+        Assert.Contains("\"NGN\":", serialized);
+        Assert.Contains("\"FUTURE_ONE\":", serialized);
+        Assert.Contains("\"future_two\":", serialized);
     }
 
     [Fact]

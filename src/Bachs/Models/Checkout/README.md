@@ -17,7 +17,7 @@ Models/Checkout/
 └── GetCheckoutSessionResponse.cs            // Returned by GET  /v1/checkout-sessions/{id}
 ```
 
-All request and response models are **`sealed record`** types with **`init` setters** for thread safety, immutability, and value semantics. Monetary fields use [`BachsPrice`](../Common/BachsPrice.cs) (implicitly convertible from/to `decimal`) and currency fields use the [`BachsCurrency`](../Common/BachsCurrency.cs) enum.
+All request and response models are **`sealed record`** types with **`init` setters** for thread safety, immutability, and value semantics. Monetary fields use [`BachsPrice`](../Common/BachsPrice.cs) (implicitly convertible from/to `decimal`) and currency fields use the [`BachsCurrency`](../Common/BachsCurrency.cs) string-backed `readonly record struct` (preserving unknown API currency codes verbatim).
 
 ---
 

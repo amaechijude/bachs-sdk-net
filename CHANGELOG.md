@@ -9,19 +9,20 @@ Notable changes to Bachs.Sdk are recorded here.
 - `IMiscClient.GetSupportedCurrenciesAsync(...)` now returns `Task<BachsResponse<BachsSupportedCurrencies>>` instead of `Task<BachsResponse<IReadOnlyList<string>>>`.
 - `IMiscClient.GetBanksAsync(...)` now accepts `BachsCountry country = BachsCountry.NG` instead of `string country = "NG"` and returns `Task<BachsResponse<BachsBankInfo>>` instead of `Task<BachsResponse<IReadOnlyList<BankInfo>>>`.
 - Removed `BankInfo` (replaced by `BachsBankInfo` and `BachsBank`).
-- Updated `Payment` to match the API schema and removed `PaymentFees` (replaced/renamed fields including `PaymentMethod` as `BachsPaymentMethod?` with nullable `Brand`/`Last4`, `FeePaidBy`, `Meta`, `TransactionDate`/`TransactionDateOffset`, `CompletedAt`/`CompletedAtOffset`, `Source`, and `Outcome`).
+- Updated `Payment` to match the API schema and removed `PaymentFees`: removed `ChargeId`, `CustomerId`, `CheckoutId`, `Fees`, `ProcessingFee`, `ProcessingFeeCurrency`, `FeeBearer`, `RefundedAmount`, `Metadata`, and `CreatedAt`; changed `PaymentMethod` (`string?` → `BachsPaymentMethod?` with nullable `Brand`/`Last4`), `SettlementAmount` (`BachsPrice?` → `BachsPrice`), `Reference` (`string?` → `string`), and default `Currency` (`BachsCurrency.USD` → `BachsCurrency.Unknown`); and added/replaced fields including `FeePaidBy`, `Meta`, `TransactionDate`/`TransactionDateOffset`, `CompletedAt`/`CompletedAtOffset`, `Source`, and `Outcome`.
 - Updated `Balance` and `BalanceSettings` and removed `BalanceBucket` (replaced by `CurrencyBalance`, `Balance.Balances`, `Balance.TotalBalanceUsd`, and `BalanceSettings.ScheduleByCurrency`).
 - Changed `BachsJsonSerializer.DeserializeAsync<T>` to return `ValueTask<T?>` instead of `Task<T?>`.
 - Removed the unused generic type parameter on `BachsResponse<T>.Success<TResponse>(...)` (now `BachsResponse<T>.Success(...)`).
 - Changed `BachsSerializationException` constructors from `(Exception)` to `(JsonException)` and `(string)`.
 - Changed `BachsPagination.Total` from `int?` to `int`.
-- Added `BachsCurrency.Unknown = 0` and expanded `BachsCurrency` alphabetically, which shifts underlying integer values of existing enum members.
+- Changed `BachsCurrency` from an `enum` to a string-backed `readonly record struct` (using `BachsCurrencyJsonConverter`), preserving unknown API currency strings verbatim while supporting case-insensitive equality and dictionary keys (`ReadAsPropertyName` / `WriteAsPropertyName`).
+- Changed `IVirtualAccountsClient.GetAsync` / `VirtualAccountsClient.GetAsync` parameter `currency` from `BachsCurrency currency = BachsCurrency.NGN` to `BachsCurrency? currency = null` (still defaulting to `BachsCurrency.NGN` at runtime).
 
 ### Added
 
 - Added `BachsPrice.Zero` static property.
 - Added the `balance_alert.triggered` webhook event (`BalanceAlertEventData` and `BalanceAlertTriggeredEvent`).
-- Added `BachsCountry` enum, expanded `BachsCurrency` enum, and added `BachsCurrencyEnumConverter` (unrecognized currency codes deserialize to `BachsCurrency.Unknown`).
+- Added `BachsCountry` enum and expanded `BachsCurrency` with additional fiat and crypto constants (preserving unknown currency strings verbatim; `BachsCurrency.Unknown` is used for `null`, empty, or non-string values).
 
 ### Changed
 
@@ -35,6 +36,8 @@ Notable changes to Bachs.Sdk are recorded here.
 - Fixed `BachsClient.DeleteAsync` failing with `BachsSerializationException` on empty (`204 No Content`) or JSON `null` success responses when `TResponse` is `object?`.
 - Fixed `BachsPaymentMethod.Brand` and `BachsPaymentMethod.Last4` nullability (`string?`).
 - Fixed `Payment.TransactionDateOffset` and `Payment.CompletedAtOffset` to parse using `CultureInfo.InvariantCulture`.
+- Fixed `BalanceSettings.ScheduleByCurrency` serialization and deserialization by implementing `ReadAsPropertyName` / `WriteAsPropertyName` in `BachsCurrencyJsonConverter`.
+- Fixed `BachsErrorCodeJsonConverter` to skip non-string tokens (`null`, numbers, `{}`, `[]`) and return `BachsErrorCode.UNKNOWN` instead of throwing `JsonException`.
 
 ## [2.0.1] - 2026-12-16
 

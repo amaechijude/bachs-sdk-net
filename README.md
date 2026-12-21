@@ -6,7 +6,7 @@
 
 ## Version 3.0.0
 
-Version 3.0.0 targets .NET 10 and .NET 11 (the .NET 8 and .NET 9 targets were dropped in 2.0.0). This major release updates the `Payment`, `Balance`, and `MiscClient` APIs to match the Bachs API, adds `BachsPrice.Zero` with null-safe `BachsPrice` deserialization, expands `BachsCurrency` (with `BachsCurrency.Unknown` fallback) and adds `BachsCountry`, adds the `balance_alert.triggered` webhook event, and fixes empty-body `DELETE` responses. See the [changelog](CHANGELOG.md) for all breaking changes and details.
+Version 3.0.0 targets .NET 10 and .NET 11 (the .NET 8 and .NET 9 targets were dropped in 2.0.0). This major release updates the `Payment`, `Balance`, and `MiscClient` APIs to match the Bachs API, adds `BachsPrice.Zero` with null-safe `BachsPrice` deserialization, converts `BachsCurrency` to a string-backed `readonly record struct` that preserves unknown currency strings verbatim (including dictionary keys), adds `BachsCountry`, adds the `balance_alert.triggered` webhook event, and fixes empty-body `DELETE` responses. See the [changelog](CHANGELOG.md) for all breaking changes and details.
 
 ## Disclaimer
 

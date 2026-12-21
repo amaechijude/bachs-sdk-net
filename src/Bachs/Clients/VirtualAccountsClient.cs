@@ -27,14 +27,15 @@ public sealed class VirtualAccountsClient(IBachsClient bachsClient)
     }
 
     public Task<BachsResponse<VirtualAccount>> GetAsync(
-        BachsCurrency currency = BachsCurrency.NGN,
+        BachsCurrency? currency = null,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
+        var resolvedCurrency = currency is { IsEmpty: false } ? currency.Value : BachsCurrency.NGN;
         var path = BachsQueryBuilder.BuildUrl(
             "v1/virtual-accounts",
-            new Dictionary<string, string> { ["currency"] = currency.ToString() }
+            new Dictionary<string, string> { ["currency"] = resolvedCurrency.ToString() }
         );
 
         return BachsClient.GetAsync<VirtualAccount>(path, requestOptions, cancellationToken);

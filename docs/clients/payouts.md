@@ -124,7 +124,7 @@ foreach (var item in page.Items)
 
 ## Payout Destinations Client
 
-- **Interface**: [`IPayoutDestinationsClient`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Clients/IPayoutsClient.cs#L51)
+- **Interface**: [`IPayoutDestinationsClient`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Clients/IPayoutDestinationsClient.cs)
 - **Property**: `client.PayoutDestinations`
 - **DI Service**: `services.AddBachsClient(...)` registers `IPayoutDestinationsClient` as a transient service.
 

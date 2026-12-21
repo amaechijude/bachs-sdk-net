@@ -27,12 +27,15 @@ public interface IVirtualAccountsClient
     /// <summary>
     /// Retrieves the fixed virtual bank account for your account or connected account.
     /// </summary>
+    /// <param name="currency">The currency code to query. Defaults to <see cref="BachsCurrency.NGN"/> when omitted or empty.</param>
+    /// <param name="requestOptions">Optional per-request options.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
     /// <exception cref="BachsTimeoutException">Thrown when the request exceeds the configured per-attempt or total timeout.</exception>
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
     public Task<BachsResponse<VirtualAccount>> GetAsync(
-        BachsCurrency currency = BachsCurrency.NGN,
+        BachsCurrency? currency = null,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     );
