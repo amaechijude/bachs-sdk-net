@@ -1,12 +1,15 @@
-# Bachs SDK For .Net
+# Bachs SDK for .NET (`Bachs.Sdk`)
 
-> Modern, Developer-first C# / .NET 10+ SDK for [Bachs](https://docs.bachs.io/) payments, billing, hosted checkout, subscriptions, and webhooks.
+> Modern, developer-first C# / .NET 10 & .NET 11 SDK for the [Bachs (bachs.io)](https://docs.bachs.io/) payments and billing API — hosted checkout, subscriptions, payouts, refunds, virtual accounts, multi-currency (fiat & stablecoins), webhooks, ASP.NET Core DI, and built-in HTTP resilience.
 
+[![NuGet](https://img.shields.io/nuget/v/Bachs.Sdk.svg)](https://www.nuget.org/packages/Bachs.Sdk)
+[![NuGet Downloads](https://img.shields.io/nuget/dt/Bachs.Sdk.svg)](https://www.nuget.org/packages/Bachs.Sdk)
+[![.NET](https://img.shields.io/badge/.NET-10%20%7C%2011-512BD4.svg)](https://dotnet.microsoft.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
 ## Version 3.0.0
 
-Version 3.0.0 targets .NET 10 and .NET 11 (the .NET 8 and .NET 9 targets were dropped in 2.0.0). This major release updates the `Payment`, `Balance`, and `MiscClient` APIs to match the Bachs API, adds `BachsPrice.Zero` with null-safe `BachsPrice` deserialization, converts `BachsCurrency` to a string-backed `readonly record struct` that preserves unknown currency strings verbatim (including dictionary keys), adds `BachsCountry`, adds the `balance_alert.triggered` webhook event, and fixes empty-body `DELETE` responses. See the [changelog](CHANGELOG.md) for all breaking changes and details.
+Version 3.0.0 targets .NET 10 and .NET 11 (the .NET 8 and .NET 9 targets were dropped in 2.0.0). This major release updates the `Payment`, `Balance`, and `MiscClient` APIs to match the Bachs API, adds `BachsPrice.Zero` with null-safe `BachsPrice` deserialization, converts `BachsCurrency` to a string-backed `readonly record struct` that preserves unknown currency strings verbatim (including dictionary keys), adds `BachsCountry`, adds the `balance_alert.triggered` webhook event, and fixes empty-body `DELETE` responses. See the [changelog](https://github.com/amaechijude/bachs-sdk-net/blob/main/CHANGELOG.md) for all breaking changes and details.
 
 ## Disclaimer
 
@@ -199,7 +202,7 @@ flowchart TD
     J -->|transport failure| M[Throw BachsException subtype]
 ```
 
-See [CODE_DESIGN.md](CODE_DESIGN.md) for the detailed pipeline and resilience diagrams.
+See [CODE_DESIGN.md](https://github.com/amaechijude/bachs-sdk-net/blob/main/CODE_DESIGN.md) for the detailed pipeline and resilience diagrams.
 
 ---
 
@@ -229,24 +232,24 @@ namespace — see [Error Handling](#error-handling) below.
 
 | Client | Interface | Access Property | Capabilities | Guide |
 |---|---|---|---|---|
-| **Hosted Checkout** | `ICheckoutSessionsClient` | `client.CheckoutSessions` | Create checkout pages, pricing, cart items, customer details | [Documentation](docs/clients/checkout-sessions.md) |
-| **Products & Catalog** | `IProductsClient` | `client.Products` | Products, recurring pricing, intervals, trial periods, archiving | [Documentation](docs/clients/products.md) |
-| **Customers & Portal** | `ICustomersClient` | `client.Customers` | Customer profiles, contact details, hosted Customer Portal sessions | [Documentation](docs/clients/customers.md) |
-| **Subscriptions** | `ISubscriptionsClient` | `client.Subscriptions` | Recurring billing, plan switching/upgrades, cancellations | [Documentation](docs/clients/subscriptions.md) |
-| **Payments & Charges** | `IPaymentsClient` | `client.Payments` | Transaction lookups, payment statuses, platform fee audits | [Documentation](docs/clients/payments.md) |
-| **Refunds** | `IRefundsClient` | `client.Refunds` | Full and partial refunds, chargeback refunds | [Documentation](docs/clients/refunds.md) |
-| **Payouts & Quotes** | `IPayoutsClient` | `client.Payouts` | Withdrawals, cross-currency FX quotes, status tracking | [Documentation](docs/clients/payouts.md#payouts-client) |
-| **Payout Destinations** | `IPayoutDestinationsClient` | `client.PayoutDestinations` | Bank accounts, mobile money, crypto destination management | [Documentation](docs/clients/payouts.md#payout-destinations-client) |
-| **Balances & Settings** | `IBalancesClient` | `client.Balances` | Multi-currency ledger balances, sweep payout schedules | [Documentation](docs/clients/balances.md) |
-| **Currency Conversions**| `IConversionsClient` | `client.Conversions` | Real-time FX quotes and balance conversions | [Documentation](docs/clients/conversions.md) |
-| **Internal Transfers** | `ITransfersClient` | `client.Transfers` | Internal balance movements to connected accounts | [Documentation](docs/clients/transfers.md) |
-| **Disputes** | `IDisputesClient` | `client.Disputes` | Chargeback inquiries, evidence uploads, formal defense | [Documentation](docs/clients/disputes.md) |
-| **Connected Accounts** | `IAccountsClient` | `client.Accounts` | Bachs Connect marketplace onboarding, KYC account links | [Documentation](docs/clients/accounts.md) |
-| **Virtual Accounts** | `IVirtualAccountsClient` | `client.VirtualAccounts` | Permanent virtual bank accounts for deposit collections | [Documentation](docs/clients/virtual-accounts.md) |
-| **Webhook Endpoints** | `IWebhooksClient` | `client.Webhooks` | Endpoint registration, secret rotation, event history | [Documentation](docs/clients/webhooks.md) |
-| **Reference & Utilities**| `IMiscClient` | `client.Misc` | Supported currencies, Nigerian bank codes, account lookup | [Documentation](docs/clients/misc.md) |
+| **Hosted Checkout** | `ICheckoutSessionsClient` | `client.CheckoutSessions` | Create checkout pages, pricing, cart items, customer details | [Documentation](https://github.com/amaechijude/bachs-sdk-net/blob/main/docs/clients/checkout-sessions.md) |
+| **Products & Catalog** | `IProductsClient` | `client.Products` | Products, recurring pricing, intervals, trial periods, archiving | [Documentation](https://github.com/amaechijude/bachs-sdk-net/blob/main/docs/clients/products.md) |
+| **Customers & Portal** | `ICustomersClient` | `client.Customers` | Customer profiles, contact details, hosted Customer Portal sessions | [Documentation](https://github.com/amaechijude/bachs-sdk-net/blob/main/docs/clients/customers.md) |
+| **Subscriptions** | `ISubscriptionsClient` | `client.Subscriptions` | Recurring billing, plan switching/upgrades, cancellations | [Documentation](https://github.com/amaechijude/bachs-sdk-net/blob/main/docs/clients/subscriptions.md) |
+| **Payments & Charges** | `IPaymentsClient` | `client.Payments` | Transaction lookups, payment statuses, platform fee audits | [Documentation](https://github.com/amaechijude/bachs-sdk-net/blob/main/docs/clients/payments.md) |
+| **Refunds** | `IRefundsClient` | `client.Refunds` | Full and partial refunds, chargeback refunds | [Documentation](https://github.com/amaechijude/bachs-sdk-net/blob/main/docs/clients/refunds.md) |
+| **Payouts & Quotes** | `IPayoutsClient` | `client.Payouts` | Withdrawals, cross-currency FX quotes, status tracking | [Documentation](https://github.com/amaechijude/bachs-sdk-net/blob/main/docs/clients/payouts.md#payouts-client) |
+| **Payout Destinations** | `IPayoutDestinationsClient` | `client.PayoutDestinations` | Bank accounts, mobile money, crypto destination management | [Documentation](https://github.com/amaechijude/bachs-sdk-net/blob/main/docs/clients/payouts.md#payout-destinations-client) |
+| **Balances & Settings** | `IBalancesClient` | `client.Balances` | Multi-currency ledger balances, sweep payout schedules | [Documentation](https://github.com/amaechijude/bachs-sdk-net/blob/main/docs/clients/balances.md) |
+| **Currency Conversions**| `IConversionsClient` | `client.Conversions` | Real-time FX quotes and balance conversions | [Documentation](https://github.com/amaechijude/bachs-sdk-net/blob/main/docs/clients/conversions.md) |
+| **Internal Transfers** | `ITransfersClient` | `client.Transfers` | Internal balance movements to connected accounts | [Documentation](https://github.com/amaechijude/bachs-sdk-net/blob/main/docs/clients/transfers.md) |
+| **Disputes** | `IDisputesClient` | `client.Disputes` | Chargeback inquiries, evidence uploads, formal defense | [Documentation](https://github.com/amaechijude/bachs-sdk-net/blob/main/docs/clients/disputes.md) |
+| **Connected Accounts** | `IAccountsClient` | `client.Accounts` | Bachs Connect marketplace onboarding, KYC account links | [Documentation](https://github.com/amaechijude/bachs-sdk-net/blob/main/docs/clients/accounts.md) |
+| **Virtual Accounts** | `IVirtualAccountsClient` | `client.VirtualAccounts` | Permanent virtual bank accounts for deposit collections | [Documentation](https://github.com/amaechijude/bachs-sdk-net/blob/main/docs/clients/virtual-accounts.md) |
+| **Webhook Endpoints** | `IWebhooksClient` | `client.Webhooks` | Endpoint registration, secret rotation, event history | [Documentation](https://github.com/amaechijude/bachs-sdk-net/blob/main/docs/clients/webhooks.md) |
+| **Reference & Utilities**| `IMiscClient` | `client.Misc` | Supported currencies, bank codes, account lookup | [Documentation](https://github.com/amaechijude/bachs-sdk-net/blob/main/docs/clients/misc.md) |
 
-> 📖 **Full Documentation Hub**: View the [Complete API Client Documentation Directory](docs/README.md) for architecture, error handling, and request option patterns.
+> 📖 **Full Documentation Hub**: View the [Complete API Client Documentation Directory](https://github.com/amaechijude/bachs-sdk-net/blob/main/docs/README.md) for architecture, error handling, and request option patterns.
 
 ---
 
@@ -406,7 +409,7 @@ app.MapPost("/api/webhooks/bachs", async (HttpRequest request, IWebhookEventVali
 
 `validator.TryValidateTypedEvent(payloadBytes, signature, out var webhookEvent, timestampHeader: timestamp)` returns `false` when validation fails and otherwise provides a `BachsTypedEvent` you can pattern-match on (`CollectionSucceededEvent`, `CheckoutCompletedEvent`, …, with `UnknownBachsEvent` as the forward-compatible fallback).
 
-**Migrating:** if a handler only validates webhooks, change the injected `IWebhooksClient` to `IWebhookEventValidator` — the validation calls stay the same because `IWebhooksClient : IWebhookEventValidator`. The validator is a singleton that never makes HTTP calls, so this avoids creating an `HttpClient` and its resilience pipeline. Keep `IWebhooksClient` where you manage endpoints, rotate secrets, or inspect deliveries. You can also validate with a standalone `new WebhookEventValidator(secret)` or the static `BachsWebhook` class, reading the secret from `IConfiguration` (`config["Bachs:WebhookSecret"]`) and passing raw `byte[]` payloads. See [Webhooks documentation](docs/clients/webhooks.md#migrating-from-iwebhooksclient-to-iwebhookeventvalidator) for the migration examples, secret resolution, tolerance windows, and both signature header formats.
+**Migrating:** if a handler only validates webhooks, change the injected `IWebhooksClient` to `IWebhookEventValidator` — the validation calls stay the same because `IWebhooksClient : IWebhookEventValidator`. The validator is a singleton that never makes HTTP calls, so this avoids creating an `HttpClient` and its resilience pipeline. Keep `IWebhooksClient` where you manage endpoints, rotate secrets, or inspect deliveries. You can also validate with a standalone `new WebhookEventValidator(secret)` or the static `BachsWebhook` class, reading the secret from `IConfiguration` (`config["Bachs:WebhookSecret"]`) and passing raw `byte[]` payloads. See [Webhooks documentation](https://github.com/amaechijude/bachs-sdk-net/blob/main/docs/clients/webhooks.md#migrating-from-iwebhooksclient-to-iwebhookeventvalidator) for the migration examples, secret resolution, tolerance windows, and both signature header formats.
 
 ### Error Handling
 
@@ -516,7 +519,7 @@ This handles only thrown `BachsException` instances. API errors returned in
 `BachsResponse<T>` still need to be checked and handled by your endpoint unless
 you convert them to exceptions with `BachsApiException.Create(...)`.
 
-See the [Exception reference](docs/exceptions.md) for the full hierarchy and when each
+See the [Exception reference](https://github.com/amaechijude/bachs-sdk-net/blob/main/docs/exceptions.md) for the full hierarchy and when each
 exception is thrown.
 
 The typed HTTP-error exceptions (`BachsValidationException`, `BachsNotFoundException`,
@@ -536,4 +539,4 @@ if (!response.IsSuccessStatusCode && response.Error is { } apiError)
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the [MIT License](https://github.com/amaechijude/bachs-sdk-net/blob/main/LICENSE).

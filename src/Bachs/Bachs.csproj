@@ -8,11 +8,16 @@
     <Title>Bachs SDK for .NET</Title>
     <Authors>Amaechi Ugwu</Authors>
     <Copyright>Copyright (c) Amaechi Ugwu 2026</Copyright>
-    <Description>Developer-first .NET 10 and 11 SDK for the Bachs payments and billing API: hosted checkout, subscriptions, and webhooks. Not affiliated with Bachs. API docs: https://docs.bachs.io/</Description>
-    <PackageTags>bachs;payments;billing;checkout;subscriptions;fintech;sdk;webhooks;dotnet;csharp</PackageTags>
+    <Description>Unofficial .NET 10 and .NET 11 (C#) SDK for the Bachs (bachs.io) payments and billing API. Covers hosted checkout, subscriptions, customers, products, payments, refunds, payouts, virtual accounts, transfers, FX conversions, disputes, connected accounts, multi-currency (fiat &amp; stablecoins/USDC/USDT), webhook signature verification, ASP.NET Core DI, and built-in HTTP resilience. Not affiliated with Bachs. API docs: https://docs.bachs.io/</Description>
+    <PackageTags>bachs;bachs-io;bachs-sdk;payments;payment-gateway;billing;checkout;hosted-checkout;subscriptions;webhooks;payouts;refunds;transfers;virtual-accounts;disputes;fx;multi-currency;stablecoins;usdc;usdt;connect;aspnetcore;dependency-injection;resilience;fintech;sdk;api-client;dotnet;csharp</PackageTags>
     <PackageProjectUrl>https://github.com/amaechijude/bachs-sdk-net</PackageProjectUrl>
     <RepositoryUrl>https://github.com/amaechijude/bachs-sdk-net</RepositoryUrl>
+    <RepositoryBranch>main</RepositoryBranch>
     <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
