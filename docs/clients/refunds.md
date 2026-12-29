@@ -18,7 +18,7 @@ The Refunds client handles issuing full and partial refunds against previously c
 | [`CreateAsync`](#1-create-a-refund) | `POST` | `/v1/refunds` | Initiates a full or partial refund against a captured charge. |
 | [`GetAsync`](#2-retrieve-a-refund) | `GET` | `/v1/refunds/{refundId}` | Retrieves a refund record by ID. |
 | [`ListAsync`](#3-list-refunds) | `GET` | `/v1/refunds` | Lists refunds with filtering and pagination. |
-| [`GetByPaymentIdAsync`](#4-get-refunds-for-a-payment) | `GET` | `/v1/refunds?charge_id={paymentId}` | Retrieves all refunds issued against a specific charge ID. |
+| [`GetByPaymentIdAsync`](#4-get-refunds-for-a-payment) | `GET` | `/v1/refunds/by-charge/{paymentId}` | Retrieves all refunds issued against a specific charge ID. |
 
 ---
 
@@ -57,12 +57,14 @@ Console.WriteLine($"Status: {refund.Status}"); // 'succeeded', 'processing', 'fa
 #### Example B: Partial Refund with Explicit Amount
 
 ```csharp
+using Bachs.Common;
+
 var response = await client.Refunds.CreateAsync(new CreateRefundRequest
 {
     ChargeId = "ch_100200300",
     Amount = 15.00m, // Partial amount in same currency as charge
     Reason = "Partial courtesy discount"
-});
+}, new BachsRequestOptions());
 if (!response.IsSuccessStatusCode)
 {
     // Handle the error: log it and take the appropriate action (return, retry, or surface it).

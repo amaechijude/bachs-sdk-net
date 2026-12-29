@@ -18,8 +18,8 @@ The Accounts client manages multi-party marketplaces, platforms, and merchant on
 | [`CreateAsync`](#1-create-a-connected-account) | `POST` | `/v1/accounts` | Registers a new connected account (sub-account). |
 | [`GetAsync`](#2-retrieve-a-connected-account) | `GET` | `/v1/accounts/{accountId}` | Retrieves account status and capabilities. |
 | [`ListAsync`](#3-list-connected-accounts) | `GET` | `/v1/accounts` | Lists connected accounts with pagination. |
-| [`UpdateAsync`](#4-update-a-connected-account) | `PATCH` | `/v1/accounts/{accountId}` | Modifies account contact or business details. |
-| [`CreateAccountLinkAsync`](#5-generate-onboarding-link) | `POST` | `/v1/accounts/{accountId}/account_links` | Generates a hosted URL for merchant onboarding or identity verification. |
+| [`UpdateAsync`](#4-update-a-connected-account) | `POST` | `/v1/accounts/{accountId}` | Modifies account contact or business details. |
+| [`CreateAccountLinkAsync`](#5-generate-onboarding-link) | `POST` | `/v1/accounts/{accountId}/account-links` | Generates a hosted URL for merchant onboarding or identity verification. |
 | [`GetMeAsync`](#6-retrieve-current-account-profile) | `GET` | `/v1/accounts/me` | Inspects the platform or current authenticated account profile. |
 
 ---
@@ -47,7 +47,7 @@ var requestOptions = new BachsRequestOptions
 {
     IdempotencyKey = "onboard_vendor_4819",
     ScopedApiKey = "sk_live_acount_create_key"
-}
+};
 
 var response = await client.Accounts.CreateAsync(request, requestOptions);
 
@@ -71,12 +71,14 @@ Console.WriteLine($"Connected Account ID: {account.Id}");
 Redirect the merchant to Bachs's hosted onboarding flow to securely collect banking, tax, and KYC identity documents:
 
 ```csharp
+using Bachs.Common;
+
 var response = await client.Accounts.CreateAccountLinkAsync(account.Id, new CreateAccountLinkRequest
 {
     Type = "onboarding",
     ReturnUrl = "https://marketplace.com/onboarding/complete",
     RefreshUrl = "https://marketplace.com/onboarding/refresh"
-});
+}, new BachsRequestOptions());
 if (!response.IsSuccessStatusCode)
 {
     // Handle the error: log it and take the appropriate action (return, retry, or surface it).

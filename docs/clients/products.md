@@ -32,6 +32,7 @@ The Products client allows you to manage catalog items in Bachs, defining one-ti
 
 ```csharp
 using Bachs.Clients;
+using Bachs.Common;
 using Bachs.Models.Common;
 using Bachs.Models.Products;
 
@@ -45,7 +46,7 @@ var response = await client.Products.CreateAsync(new CreateProductRequest
         Amount = 19.99m,
         Currency = BachsCurrency.USD // Defaults to BachsCurrency.USD
     }
-});
+}, new BachsRequestOptions());
 if (!response.IsSuccessStatusCode)
 {
     // Handle the error: log it and take the appropriate action (return, retry, or surface it).
@@ -61,6 +62,8 @@ Console.WriteLine($"Created Product ID: {product.Id}");
 #### Example B: Recurring Subscription Plan with Trial
 
 ```csharp
+using Bachs.Common;
+
 var response = await client.Products.CreateAsync(new CreateProductRequest
 {
     Name = "Pro Membership",
@@ -81,7 +84,7 @@ var response = await client.Products.CreateAsync(new CreateProductRequest
         Interval = "day",
         Frequency = 14 // 14-day free trial
     }
-});
+}, new BachsRequestOptions());
 if (!response.IsSuccessStatusCode)
 {
     // Handle the error: log it and take the appropriate action (return, retry, or surface it).
@@ -142,11 +145,13 @@ foreach (var item in page.Items)
 ### 4. Update a Product
 
 ```csharp
+using Bachs.Common;
+
 var response = await client.Products.UpdateAsync("prod_pro_plan", new UpdateProductRequest
 {
     Name = "Pro Membership (2026 Edition)",
     Description = "Updated feature set with new team collaboration tools."
-});
+}, new BachsRequestOptions());
 if (!response.IsSuccessStatusCode)
 {
     // Handle the error: log it and take the appropriate action (return, retry, or surface it).
@@ -162,8 +167,10 @@ var updated = response.Data;
 ### 5. Archive and Unarchive Products
 
 ```csharp
+using Bachs.Common;
+
 // Archive to retire from checkout
-var archiveResponse = await client.Products.ArchiveAsync("prod_legacy_tier");
+var archiveResponse = await client.Products.ArchiveAsync("prod_legacy_tier", new BachsRequestOptions());
 if (!archiveResponse.IsSuccessStatusCode)
 {
     // Handle the error: log it and take the appropriate action (return, retry, or surface it).
@@ -175,7 +182,7 @@ var archived = archiveResponse.Data;
 Console.WriteLine($"Is Archived: {archived.IsArchived}"); // true
 
 // Reactivate when needed
-var restoreResponse = await client.Products.UnarchiveAsync("prod_legacy_tier");
+var restoreResponse = await client.Products.UnarchiveAsync("prod_legacy_tier", new BachsRequestOptions());
 if (!restoreResponse.IsSuccessStatusCode)
 {
     // Handle the error: log it and take the appropriate action (return, retry, or surface it).

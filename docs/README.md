@@ -1,6 +1,6 @@
-# Bachs.Net API Documentation
+# Bachs.Sdk API Documentation
 
-Welcome to the comprehensive reference documentation for the **Bachs .NET SDK** (`Bachs.Net`).
+Welcome to the comprehensive reference documentation for the **Bachs .NET SDK** (`Bachs.Sdk`).
 
 This guide details all 16 specialized sub-clients available through [`IBachsClient`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Clients/IBachsClient.cs), enabling seamless integration with Bachs payment infrastructure, hosted checkout, product catalog, customer management, subscriptions, payouts, Connect accounts, and webhooks.
 
@@ -14,13 +14,18 @@ Issues related to the SDK should be reported in this repository, not to Bachs su
 
 ## Architecture Overview
 
-`Bachs.Net` organizes operations into domain-specific clients. You can interact with these clients either:
+`Bachs.Sdk` organizes operations into domain-specific clients. You can interact with these clients either:
 1. **Directly via the root client instance**:
    ```csharp
    using Bachs.Clients;
+   using Bachs.Common;
 
+   // The two-string overload requires both the API key and webhook secret.
    var client = new BachsClient("sk_sandbox_...", "whsec_...");
-   var response = await client.CheckoutSessions.CreateAsync(request);
+
+   // For API-only use, omit the webhook secret with the options overload.
+   var apiOnlyClient = new BachsClient(new BachsClientOptions { ApiKey = "sk_sandbox_..." });
+   var response = await apiOnlyClient.CheckoutSessions.CreateAsync(request, new BachsRequestOptions());
 
    if (!response.IsSuccessStatusCode)
    {
@@ -36,7 +41,7 @@ Issues related to the SDK should be reported in this repository, not to Bachs su
    // In Program.cs
    builder.Services.AddBachsClient(options =>
    {
-       options.ApiKey = "sk_test_...";
+       options.ApiKey = "sk_sandbox_...";
        options.TotalRequestTimeout = TimeSpan.FromSeconds(30);
        options.AttemptTimeout = TimeSpan.FromSeconds(10);
        options.MaxRetries = 3;
@@ -49,6 +54,14 @@ Issues related to the SDK should be reported in this repository, not to Bachs su
    // In your endpoint or service
    app.MapPost("/checkout", async (ICheckoutSessionsClient checkoutClient) => { ... });
    ```
+
+The options-based `AddBachsClient(services, options => ...)` overload allows
+`WebhookSecret` to be omitted for API-only services. A webhook verification call
+without an explicit secret then throws `BachsInvalidOperationException`. The
+`AddBachsClient(services, apiKey, webhookSecret)` overload requires both non-empty
+strings and throws `ArgumentException` if either is null, empty, or whitespace.
+The package is named `Bachs.Sdk`; the outbound HTTP header currently identifies
+the SDK as `User-Agent: Bachs.Net/<version>`.
 
 All sub-clients inherit from [`BaseClient`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Clients/BaseClient.cs), execute resilient HTTP requests with built-in retries, exponential backoff, and a configurable circuit breaker when registered through dependency injection, and deserialize responses directly into strongly-typed C# models.
 
@@ -65,7 +78,7 @@ All sub-clients inherit from [`BaseClient`](https://github.com/amaechijude/bachs
 | **Payments** | `IPaymentsClient` | `client.Payments` | Retrieve and query payment transactions, charges, and settlement fees | [Payments](clients/payments.md) |
 | **Refunds** | `IRefundsClient` | `client.Refunds` | Issue full and partial refunds against captured charges | [Refunds](clients/refunds.md) |
 | **Payouts & Quotes** | `IPayoutsClient` | `client.Payouts` | Initiate withdrawals, calculate cross-currency FX quotes, and list payouts | [Payouts & Quotes](clients/payouts.md#payouts-client) |
-| **Payout Destinations** | `IPayoutDestinationsClient` | `client.PayoutDestinations` | Register and manage bank accounts, mobile money, and crypto wallets | [Payout Destinations](clients/payouts.md#payout-destinations-client) |
+| **Payout Destinations** | `IPayoutDestinationsClient` | `client.PayoutDestinations` | Register and manage bank accounts, mobile money, and crypto wallets | [Payout Destinations](clients/payout-destinations.md) |
 | **Balances & Settings** | `IBalancesClient` | `client.Balances` | Check ledger balances across currencies and configure payout schedules | [Balances](clients/balances.md) |
 | **Currency Conversions** | `IConversionsClient` | `client.Conversions` | Request FX conversion quotes and execute balance conversions | [Conversions](clients/conversions.md) |
 | **Internal Transfers** | `ITransfersClient` | `client.Transfers` | Transfer balances between platform and connected accounts | [Transfers](clients/transfers.md) |
@@ -80,14 +93,18 @@ All sub-clients inherit from [`BaseClient`](https://github.com/amaechijude/bachs
 ## Common Features Across All Clients
 
 ### 1. Per-Request Options ([`BachsRequestOptions`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Common/BachsRequestOptions.cs))
-All write and read operations accept an optional `BachsRequestOptions` parameter. Pass a non-null instance (use `new BachsRequestOptions()` when no overrides are needed):
+Methods that send a request body require a `BachsRequestOptions` argument; read
+methods accept it optionally. Delete operations, including
+`ISubscriptionsClient.CancelAsync`, also accept request options optionally. Pass
+`new BachsRequestOptions()` when no overrides are needed. When using
+`IBachsClient` directly, provide a non-null options instance to its `PostAsync`,
+`PatchAsync`, and `PutAsync` methods for compatibility with the interface signatures:
 ```csharp
 var options = new BachsRequestOptions
 {
     IdempotencyKey = "order_tx_9841284", // Prevents double-charging or duplicate resource creation
-    AccountId = "acc_connected_12345",    // Execute on behalf of a Bachs Connect account
-    CustomHeaders = { ["X-Correlation-ID"] = Guid.NewGuid().ToString() }
-};
+    AccountId = "acc_connected_12345"    // Execute on behalf of a Bachs Connect account
+}.WithHeader("X-Correlation-ID", Guid.NewGuid().ToString());
 
 var response = await client.Payments.GetAsync("ch_123", options);
 if (!response.IsSuccessStatusCode)
@@ -99,7 +116,33 @@ if (!response.IsSuccessStatusCode)
 var payment = response.Data;
 ```
 
-### 2. Pagination Options ([`BachsListRequestOptions`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Common/BachsListRequestOptions.cs))
+For write requests that omit an explicit idempotency key, `BachsClient` generates
+a GUID in `N` format for `POST`, `PATCH`, and `PUT`. It does not add this header
+to `GET` or `DELETE` requests.
+
+### 2. Client Configuration Options ([`BachsClientOptions`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Common/BachsClientOptions.cs))
+The options object exposes the following settable properties and computed convenience property:
+
+| Property | Type | Default / behavior |
+|---|---|---|
+| `ApiKey` | `string` | Required; use an `sk_sandbox_` or `sk_live_` key. |
+| `Environment` | `BachsEnvironment?` | `null`; inferred from `BaseUrl` or the API key, with sandbox as the safe fallback. |
+| `BaseUrl` | `string?` | `null`; required for `BachsEnvironment.Custom`, and must be an absolute URI. |
+| `AccountId` | `string?` | `null`; default account sent in the `X-Account-Id` header. |
+| `WebhookSecret` | `string?` | `null`; default secret for webhook verification. |
+| `TotalRequestTimeout` | `TimeSpan` | 30 seconds. |
+| `AttemptTimeout` | `TimeSpan` | 10 seconds. |
+| `MaxRetries` | `int` | 3 retries after the initial attempt. |
+| `RetryDelay` | `TimeSpan` | 500 milliseconds; initial retry delay. |
+| `MaxRetryDelay` | `TimeSpan` | 5 seconds; cap for retry and `Retry-After` delays. |
+| `EnableCircuitBreaker` | `bool` | `true`. |
+| `CircuitBreakerFailureRatio` | `double` | `0.5`. |
+| `CircuitBreakerMinimumThroughput` | `int` | 20 requests. |
+| `CircuitBreakerSamplingDuration` | `TimeSpan` | 30 seconds. |
+| `CircuitBreakerBreakDuration` | `TimeSpan` | 15 seconds. |
+| `EnableRetries` | `bool` (computed) | `true` when `MaxRetries > 0`; otherwise `false`. |
+
+### 3. Pagination Options ([`BachsListRequestOptions`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Common/BachsListRequestOptions.cs))
 All list operations accept specialized options derived from `BachsListRequestOptions`:
 ```csharp
 var listOptions = new ListPaymentsOptions
@@ -120,7 +163,7 @@ var page = pageResponse.Data;
 Console.WriteLine($"Retrieved {page.Items.Count} items. HasMore: {page.Pagination?.HasMore}");
 ```
 
-### 3. Error Handling
+### 4. Error Handling
 API errors (4xx/5xx) are returned in `BachsResponse<T>.Error`; check `IsSuccessStatusCode` before using `.Data`. When you prefer exception-style handling, the SDK also provides typed exceptions inheriting from [`BachsApiException`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Exceptions/BachsApiException.cs) (produced via `BachsApiException.Create(...)`):
 - [`BachsValidationException`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Exceptions/BachsValidationException.cs) — HTTP 400 / 422 with `ValidationErrors` list.
 - [`BachsAuthenticationException`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Exceptions/BachsAuthenticationException.cs) — HTTP 401 Unauthorized.
@@ -177,4 +220,4 @@ Transport and configuration failures are the only things that throw (every excep
 | `BachsArgumentNullException` | A required constructor argument was `null`. |
 | `ArgumentNullException` / `ArgumentException` | A required method argument (request body or identifier) was `null`, empty, or whitespace. |
 
-If you prefer exception-style handling for API failures, convert an unsuccessful response with `BachsApiException.Create(...)` — see [Error Handling](#3-error-handling).
+If you prefer exception-style handling for API failures, convert an unsuccessful response with `BachsApiException.Create(...)` — see [Error Handling](#4-error-handling).

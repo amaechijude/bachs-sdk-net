@@ -84,13 +84,14 @@ foreach (var bank in bankInfo.Banks)
 Validate that an account number belongs to the expected recipient before initiating a payout or saving a destination:
 
 ```csharp
+using Bachs.Common;
 using Bachs.Models.Misc;
 
 var response = await client.Misc.ResolveBankAccountAsync(new ResolveBankAccountRequest
 {
     AccountNumber = "0123456789",
     BankCode = "058" // GTBank
-});
+}, new BachsRequestOptions());
 if (!response.IsSuccessStatusCode)
 {
     // Handle the error: log it and take the appropriate action (return, retry, or surface it).

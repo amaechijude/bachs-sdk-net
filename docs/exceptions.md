@@ -48,11 +48,12 @@ Standard `ArgumentNullException` / `ArgumentException` may also be thrown for `n
 Transport/config failures should be handled with `try/catch` around SDK calls:
 
 ```csharp
+using Bachs.Common;
 using Bachs.Exceptions;
 
 try
 {
-    var response = await client.Products.CreateAsync(request);
+    var response = await client.Products.CreateAsync(request, new BachsRequestOptions());
     if (!response.IsSuccessStatusCode)
     {
         // API error returned as data; handle or convert:

@@ -68,15 +68,13 @@ Omit the version flag to install the latest published release.
 using Bachs.Clients;
 using Bachs.Common;
 
-// Initializes automatically against the sandbox based on the key prefix.
-// The second argument is the webhook signing secret (optional for pure API usage).
+// The two-string constructor requires both the API key and webhook secret.
 var client = new BachsClient("sk_sandbox_your_secret_key", "whsec_your_webhook_secret");
 
-// Or configure explicitly with options:
-var client = new BachsClient(new BachsClientOptions
+// For API-only usage, configure the required API key without a webhook secret:
+var optionsClient = new BachsClient(new BachsClientOptions
 {
-    ApiKey = "sk_sandbox_your_secret_key",
-    WebhookSecret = "whsec_your_webhook_secret"
+    ApiKey = "sk_sandbox_your_secret_key"
 });
 ```
 
@@ -106,10 +104,17 @@ builder.Services.AddBachsClient(options =>
 var app = builder.Build();
 ```
 
+The options-based overload permits omitting `WebhookSecret` for API-only services.
+The explicit `AddBachsClient(services, apiKey, webhookSecret)` overload requires
+both arguments to be non-empty and throws `ArgumentException` otherwise. If
+webhook verification is later called without either an explicit secret or a
+configured default, it throws `BachsInvalidOperationException`.
+
 You can now inject either the root `IBachsClient` or specific sub-clients into your endpoints and services:
 
 ```csharp
 using Bachs.Clients;
+using Bachs.Common;
 using Bachs.Models.Checkout;
 using Bachs.Models.Common;
 
@@ -131,9 +136,9 @@ app.MapPost("/create-checkout", async (ICheckoutSessionsClient checkoutClient) =
         CancelUrl = "https://example.com/checkout/cancel"
     };
 
-    var response = await client.CheckoutSessions.CreateAsync(
+    var response = await checkoutClient.CreateAsync(
         request,
-        new BachsRequestOptions { IdempotencyKey = "idx_key" }
+        new BachsRequestOptions().WithIdempotencyKey("idx_key")
     );
     if (!response.IsSuccessStatusCode)
     {
@@ -211,7 +216,7 @@ See [CODE_DESIGN.md](https://github.com/amaechijude/bachs-sdk-net/blob/main/CODE
 All public API methods return a `BachsResponse<T>` that exposes the parsed payload on `.Data`, the HTTP `StatusCode`, and — on failure — the parsed `BachsError` on `.Error` (with `IsSuccessStatusCode` as the fast success check). API errors are therefore data rather than exceptions, so you don't need a `try/catch` around every call.
 
 ```csharp
-var response = await client.CheckoutSessions.CreateAsync(request);
+var response = await client.CheckoutSessions.CreateAsync(request, new BachsRequestOptions());
 if (!response.IsSuccessStatusCode)
 {
     // Handle the error: log it (response.Error has the parsed details) and take the appropriate action.
@@ -228,7 +233,7 @@ namespace — see [Error Handling](#error-handling) below.
 
 ## Sub API Clients & Documentation
 
-`Bachs.Net` provides 16 domain-focused clients. Access them directly via `client.<Resource>` on `IBachsClient` or inject their interfaces individually using ASP.NET Core Dependency Injection:
+`Bachs.Sdk` provides 16 domain-focused clients. Access them directly via `client.<Resource>` on `IBachsClient` or inject their interfaces individually using ASP.NET Core Dependency Injection:
 
 | Client | Interface | Access Property | Capabilities | Guide |
 |---|---|---|---|---|
@@ -239,7 +244,7 @@ namespace — see [Error Handling](#error-handling) below.
 | **Payments & Charges** | `IPaymentsClient` | `client.Payments` | Transaction lookups, payment statuses, platform fee audits | [Documentation](https://github.com/amaechijude/bachs-sdk-net/blob/main/docs/clients/payments.md) |
 | **Refunds** | `IRefundsClient` | `client.Refunds` | Full and partial refunds, chargeback refunds | [Documentation](https://github.com/amaechijude/bachs-sdk-net/blob/main/docs/clients/refunds.md) |
 | **Payouts & Quotes** | `IPayoutsClient` | `client.Payouts` | Withdrawals, cross-currency FX quotes, status tracking | [Documentation](https://github.com/amaechijude/bachs-sdk-net/blob/main/docs/clients/payouts.md#payouts-client) |
-| **Payout Destinations** | `IPayoutDestinationsClient` | `client.PayoutDestinations` | Bank accounts, mobile money, crypto destination management | [Documentation](https://github.com/amaechijude/bachs-sdk-net/blob/main/docs/clients/payouts.md#payout-destinations-client) |
+| **Payout Destinations** | `IPayoutDestinationsClient` | `client.PayoutDestinations` | Bank accounts, mobile money, crypto destination management | [Documentation](https://github.com/amaechijude/bachs-sdk-net/blob/main/docs/clients/payout-destinations.md) |
 | **Balances & Settings** | `IBalancesClient` | `client.Balances` | Multi-currency ledger balances, sweep payout schedules | [Documentation](https://github.com/amaechijude/bachs-sdk-net/blob/main/docs/clients/balances.md) |
 | **Currency Conversions**| `IConversionsClient` | `client.Conversions` | Real-time FX quotes and balance conversions | [Documentation](https://github.com/amaechijude/bachs-sdk-net/blob/main/docs/clients/conversions.md) |
 | **Internal Transfers** | `ITransfersClient` | `client.Transfers` | Internal balance movements to connected accounts | [Documentation](https://github.com/amaechijude/bachs-sdk-net/blob/main/docs/clients/transfers.md) |
@@ -279,7 +284,7 @@ var request = CreateCheckoutSessionRequestBuilder
 
 var response = await client.CheckoutSessions.CreateAsync(
     request,
-    // Optional request options: specify idempotency key
+    // Required request options; specify an idempotency key
     new BachsRequestOptions("order-invoice-1002")
 );
 
@@ -416,7 +421,10 @@ app.MapPost("/api/webhooks/bachs", async (HttpRequest request, IWebhookEventVali
 API failures (4xx/5xx) are returned, not thrown:
 
 ```csharp
-var response = await client.Products.CreateAsync(new CreateProductRequest { /* ... */ });
+var response = await client.Products.CreateAsync(
+    new CreateProductRequest { /* ... */ },
+    new BachsRequestOptions()
+);
 if (!response.IsSuccessStatusCode)
 {
     // Handle the error: log the parsed details (or surface them to the caller).
@@ -437,7 +445,10 @@ using Bachs.Exceptions;
 
 try
 {
-    await client.Products.CreateAsync(new CreateProductRequest { /* ... */ });
+    await client.Products.CreateAsync(
+        new CreateProductRequest { /* ... */ },
+        new BachsRequestOptions()
+    );
 }
 catch (BachsTimeoutException)               // per-attempt / total timeout exceeded
 {
@@ -528,7 +539,10 @@ The typed HTTP-error exceptions (`BachsValidationException`, `BachsNotFoundExcep
 a rich exception:
 
 ```csharp
-var response = await client.Products.CreateAsync(new CreateProductRequest { /* ... */ });
+var response = await client.Products.CreateAsync(
+    new CreateProductRequest { /* ... */ },
+    new BachsRequestOptions()
+);
 if (!response.IsSuccessStatusCode && response.Error is { } apiError)
 {
     throw BachsApiException.Create(response.StatusCode, apiError, rateLimit: null, rawResponse: null);

@@ -18,6 +18,11 @@ The Virtual Accounts client provides fixed, permanent virtual bank accounts (e.g
 | [`CreateAsync`](#1-create-a-virtual-account) | `POST` | `/v1/virtual-accounts` | Provisions a new permanent virtual deposit account. |
 | [`GetAsync`](#2-retrieve-a-virtual-account) | `GET` | `/v1/virtual-accounts?currency={currency}` | Retrieves existing virtual account coordinates for a currency. |
 
+Currency defaults differ between these methods: `CreateVirtualAccountRequest.Currency`
+defaults to `BachsCurrency.USD`, while `GetAsync(currency: null)` or an empty currency
+resolves to `BachsCurrency.NGN` at runtime. Pass the currency explicitly to both
+methods to avoid relying on different defaults.
+
 ---
 
 ## Usage Examples
@@ -34,7 +39,7 @@ using Bachs.Models.VirtualAccounts;
 
 var response = await client.VirtualAccounts.CreateAsync(new CreateVirtualAccountRequest
 {
-    Currency = BachsCurrency.NGN // Defaults to BachsCurrency.USD
+    Currency = BachsCurrency.NGN
 }, new BachsRequestOptions
 {
     IdempotencyKey = "va_provision_ngn_01"

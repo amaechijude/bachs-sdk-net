@@ -80,13 +80,15 @@ foreach (var d in page.Items)
 Save customer communication logs, order fulfillment proof, and explanation before submitting:
 
 ```csharp
+using Bachs.Common;
+
 var response = await client.Disputes.UpdateEvidenceAsync("dp_100200300", new UpdateDisputeEvidenceRequest
 {
     CustomerName = "John Doe",
     CustomerEmail = "john.doe@example.com",
     ShippingDocumentation = "Delivered via FedEx, tracking 99882233, signed for on 2026-04-20.",
     UncategorizedText = "Order was successfully delivered to the billing address on file."
-});
+}, new BachsRequestOptions());
 if (!response.IsSuccessStatusCode)
 {
     // Handle the error: log it and take the appropriate action (return, retry, or surface it).
@@ -106,7 +108,9 @@ Console.WriteLine($"Evidence saved for dispute: {updated.Id}");
 Once evidence is attached, submit the claim to the issuing bank:
 
 ```csharp
-var response = await client.Disputes.SubmitAsync("dp_100200300");
+using Bachs.Common;
+
+var response = await client.Disputes.SubmitAsync("dp_100200300", new BachsRequestOptions());
 if (!response.IsSuccessStatusCode)
 {
     // Handle the error: log it and take the appropriate action (return, retry, or surface it).

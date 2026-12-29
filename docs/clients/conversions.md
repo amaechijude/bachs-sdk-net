@@ -30,6 +30,7 @@ Request a locked exchange rate before committing to a currency swap:
 
 ```csharp
 using Bachs.Clients;
+using Bachs.Common;
 using Bachs.Models.Common;
 using Bachs.Models.Conversions;
 
@@ -38,7 +39,7 @@ var response = await client.Conversions.CreateQuoteAsync(new CreateConversionQuo
     SourceCurrency = BachsCurrency.USD, // Defaults to BachsCurrency.USD
     TargetCurrency = BachsCurrency.NGN, // Defaults to BachsCurrency.USD
     Amount = 1000.00m // Converting $1,000 USD to NGN
-});
+}, new BachsRequestOptions());
 if (!response.IsSuccessStatusCode)
 {
     // Handle the error: log it and take the appropriate action (return, retry, or surface it).

@@ -65,6 +65,7 @@ Register your server's endpoint to listen for specific notifications:
 
 ```csharp
 using Bachs.Clients;
+using Bachs.Common;
 using Bachs.Models.Webhooks;
 
 var response = await client.Webhooks.CreateEndpointAsync(new CreateWebhookEndpointRequest
@@ -79,7 +80,7 @@ var response = await client.Webhooks.CreateEndpointAsync(new CreateWebhookEndpoi
         "balance_alert.triggered",
         "refund.succeeded"
     }
-});
+}, new BachsRequestOptions());
 if (!response.IsSuccessStatusCode)
 {
     // Handle the error: log it and take the appropriate action (return, retry, or surface it).
@@ -98,6 +99,8 @@ Console.WriteLine($"Webhook Secret (save securely): {endpoint.Secret}");
 ### 2. Retrieve & Update an Endpoint
 
 ```csharp
+using Bachs.Common;
+
 // Retrieve
 var getResponse = await client.Webhooks.GetEndpointAsync("we_100200300");
 if (!getResponse.IsSuccessStatusCode)
@@ -115,7 +118,7 @@ var updateResponse = await client.Webhooks.UpdateEndpointAsync("we_100200300", n
 {
     Url = "https://api.myplatform.com/v2/webhooks/bachs",
     Events = new List<string> { "collection.succeeded", "checkout.completed" }
-});
+}, new BachsRequestOptions());
 if (!updateResponse.IsSuccessStatusCode)
 {
     // Handle the error: log it and take the appropriate action (return, retry, or surface it).
@@ -133,7 +136,9 @@ var updated = updateResponse.Data;
 Generate a new secret while keeping the previous secret valid temporarily during the grace window:
 
 ```csharp
-var response = await client.Webhooks.RotateSecretAsync("we_100200300");
+using Bachs.Common;
+
+var response = await client.Webhooks.RotateSecretAsync("we_100200300", new BachsRequestOptions());
 if (!response.IsSuccessStatusCode)
 {
     // Handle the error: log it and take the appropriate action (return, retry, or surface it).

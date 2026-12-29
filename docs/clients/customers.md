@@ -29,6 +29,7 @@ The Customers client manages customer records, contact information, billing addr
 
 ```csharp
 using Bachs.Clients;
+using Bachs.Common;
 using Bachs.Models.Common;
 using Bachs.Models.Customers;
 
@@ -49,7 +50,7 @@ var response = await client.Customers.CreateAsync(new CreateCustomerRequest
     {
         ["user_id"] = "usr_55481"
     }
-});
+}, new BachsRequestOptions());
 if (!response.IsSuccessStatusCode)
 {
     // Handle the error: log it and take the appropriate action (return, retry, or surface it).
@@ -113,6 +114,8 @@ foreach (var c in results.Items)
 ### 4. Update a Customer
 
 ```csharp
+using Bachs.Common;
+
 var response = await client.Customers.UpdateAsync("cus_123456789", new UpdateCustomerRequest
 {
     Name = "Alex Rivera-Smith",
@@ -125,7 +128,7 @@ var response = await client.Customers.UpdateAsync("cus_123456789", new UpdateCus
         PostalCode = "94104",
         Country = "US"
     }
-});
+}, new BachsRequestOptions());
 if (!response.IsSuccessStatusCode)
 {
     // Handle the error: log it and take the appropriate action (return, retry, or surface it).
@@ -143,7 +146,9 @@ var updated = response.Data;
 The Customer Portal allows users to update payment methods, view invoices, and manage subscriptions without you building a custom billing UI:
 
 ```csharp
-var response = await client.Customers.CreatePortalSessionAsync("cus_123456789");
+using Bachs.Common;
+
+var response = await client.Customers.CreatePortalSessionAsync("cus_123456789", new BachsRequestOptions());
 if (!response.IsSuccessStatusCode)
 {
     // Handle the error: log it and take the appropriate action (return, retry, or surface it).

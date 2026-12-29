@@ -28,6 +28,11 @@ Notable changes to Bachs.Sdk are recorded here.
 
 - Moved `ListPaymentsOptions` and `PayoutDestinationsClient` / `IPayoutDestinationsClient` into dedicated files.
 - Added explicit `public` access modifiers to client interface methods.
+- Updated `Microsoft.Extensions.Http.Resilience` to 11.1.0.
+
+### Documentation
+
+- Clarified the `AddBachsClient` overload requirements: the explicit-credentials overload requires a non-empty API key and webhook secret, while the options overload permits API-only use without a webhook secret.
 
 ### Fixed
 

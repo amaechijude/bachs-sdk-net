@@ -1,10 +1,8 @@
-# Payouts & Payout Destinations Client
+# Payouts Client
 
-The Payouts module provides comprehensive withdrawal capabilities, international FX conversion quotes, and payout destination management (bank accounts, mobile money wallets, and crypto addresses).
+The Payouts client provides withdrawal capabilities, international FX conversion quotes, and payout history. For managing bank accounts, mobile money wallets, and crypto addresses, see the [Payout Destinations guide](payout-destinations.md).
 
-In `Bachs.Net`, payouts functionality is split into two specialized interfaces:
-1. [`IPayoutsClient`](#payouts-client): Initiate withdrawals, request payout quotes, and inspect withdrawal history.
-2. [`IPayoutDestinationsClient`](#payout-destinations-client): Register and manage settlement recipient accounts.
+The SDK exposes payouts and payout destinations through separate interfaces.
 
 ---
 
@@ -61,12 +59,14 @@ Console.WriteLine($"Status: {payout.Status}"); // 'pending', 'processing', 'comp
 #### 2. Request a Payout Quote (Cross-Currency FX)
 
 ```csharp
+using Bachs.Common;
+
 var response = await client.Payouts.CreateQuoteAsync(new CreatePayoutQuoteRequest
 {
     DestinationId = "dest_bank_998877",
     Currency = BachsCurrency.USD, // Defaults to BachsCurrency.USD
     Amount = 500.00m
-});
+}, new BachsRequestOptions());
 if (!response.IsSuccessStatusCode)
 {
     // Handle the error: log it and take the appropriate action (return, retry, or surface it).
@@ -122,66 +122,6 @@ foreach (var item in page.Items)
 
 ---
 
-## Payout Destinations Client
-
-- **Interface**: [`IPayoutDestinationsClient`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Clients/IPayoutDestinationsClient.cs)
-- **Property**: `client.PayoutDestinations`
-- **DI Service**: `services.AddBachsClient(...)` registers `IPayoutDestinationsClient` as a transient service.
-
-### Methods Overview
-
-| Method | HTTP | Path | Description |
-|---|---|---|---|
-| `CreateAsync` | `POST` | `/v1/payouts/destinations` | Registers a new payout destination. |
-| `GetAsync` | `GET` | `/v1/payouts/destinations/{destinationId}` | Retrieves destination configuration by ID. |
-| `ListAsync` | `GET` | `/v1/payouts/destinations` | Lists all registered payout destinations. |
-| `UpdateAsync` | `PATCH` | `/v1/payouts/destinations/{destinationId}` | Updates destination details or metadata. |
-| `DeleteAsync` | `DELETE` | `/v1/payouts/destinations/{destinationId}` | Deletes/deactivates a payout destination. |
-
-### Usage Examples
-
-#### Register a Bank Account Destination
-
-```csharp
-var response = await client.PayoutDestinations.CreateAsync(new CreatePayoutDestinationRequest
-{
-    Type = "bank_account",
-    Currency = BachsCurrency.NGN, // Defaults to BachsCurrency.USD
-    Details = new Dictionary<string, object?>
-    {
-        ["account_number"] = "0123456789",
-        ["bank_code"] = "058", // GTBank Nigeria
-        ["account_name"] = "Acme Technologies Ltd"
-    }
-});
-if (!response.IsSuccessStatusCode)
-{
-    // Handle the error: log it and take the appropriate action (return, retry, or surface it).
-    // e.g. logger.LogError("Payout destination creation failed ({StatusCode}): {Detail}", (int)response.StatusCode, response.Error?.Detail);
-    return;
-}
-
-var destination = response.Data;
-
-Console.WriteLine($"Destination Registered: {destination.Id}");
-```
-
-#### Delete a Destination
-
-```csharp
-var response = await client.PayoutDestinations.DeleteAsync("dest_bank_998877");
-if (!response.IsSuccessStatusCode)
-{
-    // Handle the error: log it and take the appropriate action (return, retry, or surface it).
-    // e.g. logger.LogError("Payout destination deletion failed ({StatusCode}): {Detail}", (int)response.StatusCode, response.Error?.Detail);
-    return;
-}
-
-Console.WriteLine("Payout destination removed.");
-```
-
----
-
 ## Models
 
 ### [`Payout`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Models/Payouts/Payout.cs)
@@ -194,15 +134,6 @@ Console.WriteLine("Payout destination removed.");
 - `FromCurrency` / `ToCurrency` (`BachsCurrency?`), `ExchangeRate` (`decimal?`), `ToAmount` (`BachsPrice?`): Cross-currency payout details.
 - `WithdrawalFee` / `NetFromAmount` (`BachsPrice?`): Fee and net amount debited.
 - `CreatedAt` (`DateTimeOffset`): Timestamp of payout initiation.
-
-### [`PayoutDestination`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Models/Payouts/Payout.cs)
-- `Id` (`string`): Starts with `dest_`.
-- `Type` (`string`): Destination category (`bank_account`, `mobile_money`, `crypto`).
-- `Currency` (`BachsCurrency`): Settlement currency code.
-- `Details` (`JsonElement?`): Provider-specific destination attributes.
-- `CreatedAt` (`DateTimeOffset`): Creation timestamp.
-
----
 
 ## Associated Webhooks
 

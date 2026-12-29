@@ -1,6 +1,6 @@
-# Bachs SDK For .Net — Code Design & Contributor Reading Guide
+# Bachs.Sdk for .NET — Code Design & Contributor Reading Guide
 
-This document explains the **design patterns** used in the Bachs.Net SDK and gives
+This document explains the **design patterns** used in the Bachs.Sdk and gives
 contributors a **reading map** for finding their way around the code.
 
 - For the public API surface and usage examples, see [README.md](./README.md).
@@ -15,7 +15,7 @@ and [§2 The request pipeline](#2-the-request-pipeline-the-one-thing-to-understa
 
 ### 1.1 The mental model
 
-Bachs.Net is a thin, strongly-typed wrapper around the Bachs REST API. Almost every
+Bachs.Sdk is a thin, strongly-typed wrapper around the Bachs REST API. Almost every
 public method is a one- or two-line delegation to the root client:
 
 ```csharp
@@ -154,6 +154,10 @@ failures throw.
 | Bad configuration | throws `BachsInvalidOperationException` (`Options.Validate()`) |
 | Bad argument | throws `ArgumentNullException` / `ArgumentException` / `BachsArgumentNullException` |
 
+Successful response bodies are buffered with `HttpContent.ReadAsByteArrayAsync` and
+then deserialized from bytes; response success handling does not use stream-based
+JSON deserialization.
+
 Note that retries and the circuit breaker are **only active when the client is
 registered through `AddBachsClient`** (see §3.6). A standalone `new BachsClient(...)`
 uses a plain shared `HttpClient`.
@@ -163,12 +167,15 @@ uses a plain shared `HttpClient`.
 `ApplyRequestHeaders` is the single place headers are set, in priority order:
 
 1. `Authorization: Bearer <key>` — a per-request `ScopedApiKey` overrides the option.
-2. `Idempotency-Key` — only when supplied in `BachsRequestOptions`.
+2. `Idempotency-Key` — an explicit value from `BachsRequestOptions` is honored;
+   otherwise `BachsClient` generates a GUID in `N` format for `POST`, `PATCH`, and
+   `PUT` requests (not `GET` or `DELETE`).
 3. `X-Account-Id` — per-request value overrides `Options.AccountId` (Connect).
 4. Arbitrary `CustomHeaders`.
 
 `Accept: application/json` and a `Bachs.Net/<version>` `User-Agent` are applied once
-when the `HttpClient` is configured.
+when the `HttpClient` is configured. The package is named `Bachs.Sdk`; the outbound
+User-Agent intentionally retains the `Bachs.Net` product token in the current release.
 
 **Where:** `BachsClient.ApplyRequestHeaders`, `BachsClient.ConfigureHttpClientHeaders`.
 
@@ -451,10 +458,12 @@ digest plus a separate `X-Bachs-Timestamp` header.
 
 Raw events (`BachsWebhookEvent`) carry a `JsonElement` payload and a generic
 `GetData<T>()` / `ToTypedEvent()`. `BachsTypedEventParser.Parse` is a switch
-expression that maps `type` strings to one of ~25 sealed records
-(`CheckoutCompletedEvent`, `CollectionSucceededEvent`, …), each deriving from
+expression that maps `type` strings to one of 28 sealed records (matching
+`BachsEventTypes.All`) such as `CheckoutCompletedEvent` and
+`CollectionSucceededEvent`, each deriving from
 `BachsTypedEvent<TData>`. Unknown types — or known types whose data fails to
 deserialize — fall back to `UnknownBachsEvent`, which retains the raw `JsonElement`.
+`PaymentMethodSavedEvent` uses `JsonElement` as its payload data type.
 
 **Why:** consumers get compile-time safety and C# pattern matching, plus forward
 compatibility:
@@ -597,8 +606,9 @@ consistent with the existing subtypes.
   for query strings.
 - **Style:** file-scoped namespaces, primary constructors, `sealed` records, top-level
   XML docs on public members (the library ships IntelliSense docs;
-  `GenerateDocumentationFile=true`).
-- **Targets:** multi-targeted `net8.0;net10.0`, nullable enabled.
+  `GenerateDocumentationFile=true` and warning 1591 is suppressed in
+  `src/Bachs/Bachs.csproj`).
+- **Targets:** multi-targeted `net10.0;net11.0`, nullable enabled.
 
 ---
 

@@ -18,7 +18,7 @@ The Subscriptions client manages recurring billing lifecycles, plan updates, sta
 | [`GetAsync`](#1-retrieve-a-subscription) | `GET` | `/v1/subscriptions/{subscriptionId}` | Retrieves a subscription by its ID. |
 | [`ListAsync`](#2-list-subscriptions) | `GET` | `/v1/subscriptions` | Lists subscriptions filtered by customer or status with pagination. |
 | [`UpdateAsync`](#3-update-a-subscription) | `PATCH` | `/v1/subscriptions/{subscriptionId}` | Upgrades or downgrades the plan product and modifies metadata. |
-| [`CancelAsync`](#4-cancel-a-subscription) | `POST` | `/v1/subscriptions/{subscriptionId}/cancel` | Immediately cancels an active subscription. |
+| [`CancelAsync`](#4-cancel-a-subscription) | `DELETE` | `/v1/subscriptions/{subscriptionId}` | Immediately cancels an active subscription. |
 
 ---
 
@@ -79,6 +79,8 @@ foreach (var sub in page.Items)
 Upgrades or downgrades a subscription to a different catalog product:
 
 ```csharp
+using Bachs.Common;
+
 var response = await client.Subscriptions.UpdateAsync("sub_100200300", new UpdateSubscriptionRequest
 {
     ProductId = "prod_enterprise_tier",
@@ -86,7 +88,7 @@ var response = await client.Subscriptions.UpdateAsync("sub_100200300", new Updat
     {
         ["upgrade_reason"] = "Customer upgraded via in-app banner"
     }
-});
+}, new BachsRequestOptions());
 if (!response.IsSuccessStatusCode)
 {
     // Handle the error: log it and take the appropriate action (return, retry, or surface it).
@@ -102,6 +104,9 @@ Console.WriteLine($"Switched to product: {updated.ProductId}");
 ---
 
 ### 4. Cancel a Subscription
+
+`CancelAsync` sends `DELETE /v1/subscriptions/{subscriptionId}` and accepts
+`BachsRequestOptions` optionally.
 
 ```csharp
 var response = await client.Subscriptions.CancelAsync("sub_100200300");
