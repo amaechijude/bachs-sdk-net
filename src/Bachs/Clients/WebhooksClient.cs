@@ -104,28 +104,28 @@ public sealed class WebhooksClient(IBachsClient bachsClient)
         );
     }
 
-    public Task<BachsResponse<BachsList<WebhookEventRecord>>> ListEventsAsync(
+    public Task<BachsResponse<BachsListWebhookEvents>> ListEventsAsync(
         BachsListRequestOptions? options = null,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         var path = BachsQueryBuilder.BuildUrl("v1/webhooks/events", options?.ToQueryParameters());
-        return BachsClient.GetAsync<BachsList<WebhookEventRecord>>(
+        return BachsClient.GetAsync<BachsListWebhookEvents>(
             path,
             requestOptions ?? options,
             cancellationToken
         );
     }
 
-    public Task<BachsResponse<WebhookEventRecord>> GetEventAsync(
+    public Task<BachsResponse<BachsWebhookeventRecord>> GetEventAsync(
         string eventId,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
     )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(eventId);
-        return BachsClient.GetAsync<WebhookEventRecord>(
+        return BachsClient.GetAsync<BachsWebhookeventRecord>(
             $"v1/webhooks/events/{Uri.EscapeDataString(eventId)}",
             requestOptions,
             cancellationToken

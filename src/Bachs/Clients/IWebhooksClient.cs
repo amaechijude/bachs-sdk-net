@@ -103,7 +103,7 @@ public interface IWebhooksClient : IWebhookEventValidator
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    public Task<BachsResponse<BachsList<WebhookEventRecord>>> ListEventsAsync(
+    public Task<BachsResponse<BachsListWebhookEvents>> ListEventsAsync(
         BachsListRequestOptions? options = null,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default
@@ -117,7 +117,7 @@ public interface IWebhooksClient : IWebhookEventValidator
     /// <exception cref="BachsServiceUnavailableException">Thrown when the resilience circuit breaker is open.</exception>
     /// <exception cref="BachsNetworkException">Thrown when the underlying HTTP request fails (connection, DNS, or socket error).</exception>
     /// <exception cref="BachsSerializationException">Thrown when the response body cannot be deserialized.</exception>
-    public Task<BachsResponse<WebhookEventRecord>> GetEventAsync(
+    public Task<BachsResponse<BachsWebhookeventRecord>> GetEventAsync(
         string eventId,
         BachsRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default

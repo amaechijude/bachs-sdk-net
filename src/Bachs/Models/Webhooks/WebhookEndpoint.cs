@@ -55,22 +55,4 @@ public sealed record SecretRotationResult
     public string Secret { get; init; } = string.Empty;
 }
 
-public sealed record WebhookEventRecord
-{
-    [JsonPropertyName("id")]
-    public string Id { get; init; } = string.Empty;
-
-    [JsonPropertyName("type")]
-    public string Type { get; init; } = string.Empty;
-
-    [JsonPropertyName("created_at")]
-    public DateTimeOffset CreatedAt { get; init; }
-
-    [JsonPropertyName("organization_id")]
-    public string? OrganizationId { get; init; }
-
-    [JsonPropertyName("data")]
-    public JsonElement Data { get; init; }
-}
-
 public sealed class ListWebhookEndpointsOptions : BachsListRequestOptions;
