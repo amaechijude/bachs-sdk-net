@@ -64,7 +64,7 @@ public sealed class BachsClientOptions
     /// <summary>
     /// Gets or sets the default webhook signing secret used to verify incoming webhook events.
     /// </summary>
-    public string? WebhookSecret { get; set; }
+    public string WebhookSecret { get; set; } = string.Empty;
 
     // ------------------------------------------------------------------
     // Timeouts
@@ -169,13 +169,11 @@ public sealed class BachsClientOptions
             return BachsEnvironment.Custom;
         }
 
-        if (ApiKey.StartsWith(_liveKeyPrefix, StringComparison.Ordinal))
-        {
-            return BachsEnvironment.Live;
-        }
-
-        // Sandbox key or unrecognized key: default to sandbox for safety.
-        return BachsEnvironment.Sandbox;
+        return ApiKey.StartsWith(_liveKeyPrefix, StringComparison.Ordinal)
+            ? BachsEnvironment.Live
+            :
+            // Sandbox key or unrecognized key: default to sandbox for safety.
+            BachsEnvironment.Sandbox;
     }
 
     /// <summary>
@@ -197,9 +195,10 @@ public sealed class BachsClientOptions
         {
             BachsEnvironment.Live => new Uri(DefaultProductionBaseUrl + "/"),
             BachsEnvironment.Sandbox => new Uri(DefaultSandboxBaseUrl + "/"),
-            _ => throw new BachsInvalidOperationException(
+            BachsEnvironment.Custom => throw new BachsInvalidOperationException(
                 "BaseUrl is required when Environment is Custom."
             ),
+            _ => throw new BachsInvalidOperationException("Unknown environment."),
         };
     }
 
@@ -213,17 +212,17 @@ public sealed class BachsClientOptions
     /// <exception cref="BachsInvalidOperationException"></exception>
     public Uri GetEffectiveBaseUrl(BachsRequestOptions? requestOptions)
     {
-        if (requestOptions is null || string.IsNullOrWhiteSpace(requestOptions.ScopedApiKey))
+        if (string.IsNullOrWhiteSpace(requestOptions?.ScopedApiKey))
         {
             return GetEffectiveBaseUrl();
         }
 
         return requestOptions.ScopedApiKey switch
         {
-            string key when key.StartsWith(_liveKeyPrefix, StringComparison.Ordinal) => new Uri(
+            { } key when key.StartsWith(_liveKeyPrefix, StringComparison.Ordinal) => new Uri(
                 DefaultProductionBaseUrl + "/"
             ),
-            string key when key.StartsWith(_sandboxKeyPrefix, StringComparison.Ordinal) => new Uri(
+            { } key when key.StartsWith(_sandboxKeyPrefix, StringComparison.Ordinal) => new Uri(
                 DefaultSandboxBaseUrl + "/"
             ),
             _ => throw new BachsInvalidOperationException("Invalid scoped API key."),
@@ -236,10 +235,10 @@ public sealed class BachsClientOptions
     /// <exception cref="BachsInvalidOperationException">Thrown if required settings are missing or invalid.</exception>
     public void Validate()
     {
-        if (string.IsNullOrWhiteSpace(ApiKey))
+        if (string.IsNullOrWhiteSpace(ApiKey) || string.IsNullOrWhiteSpace(WebhookSecret))
         {
             throw new BachsInvalidOperationException(
-                "A Bachs API key is required. Provide a secret key starting with 'sk_sandbox_' or 'sk_live_'."
+                "A Bachs API key and webhook secret are required. Provide a secret key starting with 'sk_sandbox_' or 'sk_live_' and a webhook secret starting with 'whsec_'."
             );
         }
 
@@ -253,45 +252,46 @@ public sealed class BachsClientOptions
         }
     }
 
+    public bool IsValid(out string? errorMessage)
+    {
+        try
+        {
+            Validate();
+            errorMessage = null;
+            return true;
+        }
+        catch (BachsInvalidOperationException ex)
+        {
+            errorMessage = ex.Message;
+            return false;
+        }
+    }
+
     private void ValidateEnvironment()
     {
         var environment = GetEffectiveEnvironment();
 
-        if (environment == BachsEnvironment.Custom)
+        throw environment switch
         {
-            if (string.IsNullOrWhiteSpace(BaseUrl))
-            {
-                throw new BachsInvalidOperationException(
-                    "BaseUrl is required when Environment is Custom."
-                );
-            }
-        }
-
-        if (!string.IsNullOrWhiteSpace(BaseUrl) && !Uri.TryCreate(BaseUrl, UriKind.Absolute, out _))
-        {
-            throw new BachsInvalidOperationException("BaseUrl must be an absolute URI.");
-        }
-
-        // Guard against pointing a key at the wrong environment.
-        if (
-            environment == BachsEnvironment.Live
-            && !ApiKey.StartsWith(_liveKeyPrefix, StringComparison.Ordinal)
-        )
-        {
-            throw new BachsInvalidOperationException(
-                "Environment is Live but the API key does not start with 'sk_live_'."
-            );
-        }
-
-        if (
-            environment == BachsEnvironment.Sandbox
-            && !ApiKey.StartsWith(_sandboxKeyPrefix, StringComparison.Ordinal)
-        )
-        {
-            throw new BachsInvalidOperationException(
-                "Environment is Sandbox but the API key does not start with 'sk_sandbox_'."
-            );
-        }
+            // Guard against pointing a key at the wrong environment.
+            BachsEnvironment.Live
+                when !ApiKey.StartsWith(_liveKeyPrefix, StringComparison.Ordinal) =>
+                new BachsInvalidOperationException(
+                    "Environment is Live but the API key does not start with 'sk_live_'."
+                ),
+            BachsEnvironment.Sandbox
+                when !ApiKey.StartsWith(_sandboxKeyPrefix, StringComparison.Ordinal) =>
+                new BachsInvalidOperationException(
+                    "Environment is Sandbox but the API key does not start with 'sk_sandbox_'."
+                ),
+            BachsEnvironment.Custom
+                when string.IsNullOrWhiteSpace(BaseUrl)
+                    || !Uri.TryCreate(BaseUrl, UriKind.Absolute, out _) =>
+                new BachsInvalidOperationException(
+                    "BaseUrl is required when Environment is Custom. It must be an absolute URI."
+                ),
+            _ => new BachsInvalidOperationException("Invalid environment configuration."),
+        };
     }
 
     private void ValidateTimeouts()

@@ -23,8 +23,8 @@ Issues related to the SDK should be reported in this repository, not to Bachs su
    // The two-string overload requires both the API key and webhook secret.
    var client = new BachsClient("sk_sandbox_...", "whsec_...");
 
-   // For API-only use, omit the webhook secret with the options overload.
-   var apiOnlyClient = new BachsClient(new BachsClientOptions { ApiKey = "sk_sandbox_..." });
+   // For API-only use
+   var apiOnlyClient = new BachsClient(new BachsClientOptions { ApiKey = "sk_sandbox_...", WebhookSecret = "whsec_..."});
    var response = await apiOnlyClient.CheckoutSessions.CreateAsync(request, new BachsRequestOptions());
 
    if (!response.IsSuccessStatusCode)
@@ -42,6 +42,7 @@ Issues related to the SDK should be reported in this repository, not to Bachs su
    builder.Services.AddBachsClient(options =>
    {
        options.ApiKey = "sk_sandbox_...";
+       options.WebhookSecret = "whsec_",
        options.TotalRequestTimeout = TimeSpan.FromSeconds(30);
        options.AttemptTimeout = TimeSpan.FromSeconds(10);
        options.MaxRetries = 3;
@@ -55,10 +56,8 @@ Issues related to the SDK should be reported in this repository, not to Bachs su
    app.MapPost("/checkout", async (ICheckoutSessionsClient checkoutClient) => { ... });
    ```
 
-The options-based `AddBachsClient(services, options => ...)` overload allows
-`WebhookSecret` to be omitted for API-only services. A webhook verification call
-without an explicit secret then throws `BachsInvalidOperationException`. The
-`AddBachsClient(services, apiKey, webhookSecret)` overload requires both non-empty
+Both the `AddBachsClient(services, apiKey, webhookSecret)` overload and options-based `AddBachsClient(services, options => ...)`
+ requires both non-empty
 strings and throws `ArgumentException` if either is null, empty, or whitespace.
 The package is named `Bachs.Sdk`; the outbound HTTP header currently identifies
 the SDK as `User-Agent: Bachs.Net/<version>`.
@@ -129,7 +128,7 @@ The options object exposes the following settable properties and computed conven
 | `Environment` | `BachsEnvironment?` | `null`; inferred from `BaseUrl` or the API key, with sandbox as the safe fallback. |
 | `BaseUrl` | `string?` | `null`; required for `BachsEnvironment.Custom`, and must be an absolute URI. |
 | `AccountId` | `string?` | `null`; default account sent in the `X-Account-Id` header. |
-| `WebhookSecret` | `string?` | `null`; default secret for webhook verification. |
+| `WebhookSecret` | `string`; default secret for webhook verification. |
 | `TotalRequestTimeout` | `TimeSpan` | 30 seconds. |
 | `AttemptTimeout` | `TimeSpan` | 10 seconds. |
 | `MaxRetries` | `int` | 3 retries after the initial attempt. |

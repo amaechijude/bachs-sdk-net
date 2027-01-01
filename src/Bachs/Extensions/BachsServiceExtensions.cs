@@ -15,60 +15,57 @@ namespace Bachs.Extensions;
 /// </summary>
 public static class BachsServiceExtensions
 {
-    /// <summary>
-    /// Registers the Bachs API client and sub-clients in the dependency injection container.
-    /// </summary>
-    /// <remarks>
-    /// The registered client uses a standard HTTP resilience pipeline configured from
-    /// <see cref="BachsClientOptions"/>. Its retries replace the standalone client's retry loop.
-    /// Options are validated with <see cref="BachsClientOptions.Validate"/> when first resolved.
-    /// </remarks>
     /// <param name="services">The <see cref="IServiceCollection"/> to add the client to.</param>
-    /// <param name="configureOptions">Delegate to configure <see cref="BachsClientOptions"/>.</param>
-    /// <returns>The service collection for further service registration.</returns>
-    public static IServiceCollection AddBachsClient(
-        this IServiceCollection services,
-        Action<BachsClientOptions> configureOptions
-    )
+    extension(IServiceCollection services)
     {
-        ArgumentNullException.ThrowIfNull(services);
-        ArgumentNullException.ThrowIfNull(configureOptions);
-
-        services.AddOptions<BachsClientOptions>().Configure(configureOptions).ValidateOnStart();
-
-        services.TryAddEnumerable(
-            ServiceDescriptor.Singleton<
-                IValidateOptions<BachsClientOptions>,
-                BachsClientOptionsValidator
-            >()
-        );
-
-        services.AddSingleton<IWebhookEventValidator, WebhookEventValidator>(sp =>
-            new(sp.GetRequiredService<IOptions<BachsClientOptions>>().Value)
-        );
-        return RegisterClientCore(services);
-    }
-
-    /// <summary>
-    /// Registers the Bachs API client and sub-clients in the dependency injection container with the specified API key and webhook secret.
-    /// </summary>
-    /// <param name="services"></param>
-    /// <param name="apiKey"></param>
-    /// <param name="webhookSecret"></param>
-    /// <returns>The service collection for further service registration.</returns>
-    public static IServiceCollection AddBachsClient(
-        this IServiceCollection services,
-        string apiKey,
-        string webhookSecret
-    )
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(apiKey);
-        ArgumentException.ThrowIfNullOrWhiteSpace(webhookSecret);
-        return services.AddBachsClient(options =>
+        /// <summary>
+        /// Registers the Bachs API client and sub-clients in the dependency injection container.
+        /// </summary>
+        /// <remarks>
+        /// The registered client uses a standard HTTP resilience pipeline configured from
+        /// <see cref="BachsClientOptions"/>. Its retries replace the standalone client's retry loop.
+        /// Options are validated with <see cref="BachsClientOptions.Validate"/> when first resolved.
+        /// </remarks>
+        /// <param name="configureOptions">Delegate to configure <see cref="BachsClientOptions"/>.</param>
+        /// <returns>The service collection for further service registration.</returns>
+        public IServiceCollection AddBachsClient(Action<BachsClientOptions> configureOptions)
         {
-            options.ApiKey = apiKey;
-            options.WebhookSecret = webhookSecret;
-        });
+            ArgumentNullException.ThrowIfNull(services);
+            ArgumentNullException.ThrowIfNull(configureOptions);
+
+            services.AddOptions<BachsClientOptions>().Configure(configureOptions).ValidateOnStart();
+
+            services.TryAddEnumerable(
+                ServiceDescriptor.Singleton<
+                    IValidateOptions<BachsClientOptions>,
+                    BachsClientOptionsValidator
+                >()
+            );
+
+            services.AddSingleton<IWebhookEventValidator, WebhookEventValidator>(
+                sp => new WebhookEventValidator(
+                    sp.GetRequiredService<IOptions<BachsClientOptions>>().Value
+                )
+            );
+            return RegisterClientCore(services);
+        }
+
+        /// <summary>
+        /// Registers the Bachs API client and sub-clients in the dependency injection container with the specified API key and webhook secret.
+        /// </summary>
+        /// <param name="apiKey"></param>
+        /// <param name="webhookSecret"></param>
+        /// <returns>The service collection for further service registration.</returns>
+        public IServiceCollection AddBachsClient(string apiKey, string webhookSecret)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(apiKey);
+            ArgumentException.ThrowIfNullOrWhiteSpace(webhookSecret);
+            return services.AddBachsClient(options =>
+            {
+                options.ApiKey = apiKey;
+                options.WebhookSecret = webhookSecret;
+            });
+        }
     }
 
     private static IServiceCollection RegisterClientCore(IServiceCollection services)

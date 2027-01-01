@@ -71,10 +71,11 @@ using Bachs.Common;
 // The two-string constructor requires both the API key and webhook secret.
 var client = new BachsClient("sk_sandbox_your_secret_key", "whsec_your_webhook_secret");
 
-// For API-only usage, configure the required API key without a webhook secret:
+// For API-only usage, configure the required API key and a webhook secret:
 var optionsClient = new BachsClient(new BachsClientOptions
 {
-    ApiKey = "sk_sandbox_your_secret_key"
+    ApiKey = "sk_sandbox_your_secret_key",
+    WebhookSecret = "whsec_your_webhook_secret"
 });
 ```
 
@@ -103,12 +104,6 @@ builder.Services.AddBachsClient(options =>
 
 var app = builder.Build();
 ```
-
-The options-based overload permits omitting `WebhookSecret` for API-only services.
-The explicit `AddBachsClient(services, apiKey, webhookSecret)` overload requires
-both arguments to be non-empty and throws `ArgumentException` otherwise. If
-webhook verification is later called without either an explicit secret or a
-configured default, it throws `BachsInvalidOperationException`.
 
 You can now inject either the root `IBachsClient` or specific sub-clients into your endpoints and services:
 

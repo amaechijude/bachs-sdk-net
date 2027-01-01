@@ -32,7 +32,7 @@ Notable changes to Bachs.Sdk are recorded here.
 
 ### Documentation
 
-- Clarified the `AddBachsClient` overload requirements: the explicit-credentials overload requires a non-empty API key and webhook secret, while the options overload permits API-only use without a webhook secret.
+- Clarified the `AddBachsClient` overload requirements: both the explicit-credentials overload and options overload requires a non-empty API key and webhook secret.
 
 ### Fixed
 
