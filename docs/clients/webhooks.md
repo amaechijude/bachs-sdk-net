@@ -245,10 +245,11 @@ builder.Services.AddBachsClient(options =>
 });
 ```
 
-Or bind directly from the required `BachsClientOptions` section in
-`appsettings.json` / `appsettings.{Environment}.json` (with secrets supplied via
-user secrets, environment variables `BachsClientOptions__ApiKey` and
-`BachsClientOptions__WebhookSecret`, or a secret manager):
+Or bind directly from `appsettings.json` / `appsettings.{Environment}.json`
+(defaults to the `BachsClientOptions` section, or pass a custom section name
+or `GetSection(...)`; supply secrets via user secrets, environment variables
+`BachsClientOptions__ApiKey` and `BachsClientOptions__WebhookSecret`, or a
+secret manager):
 
 ```csharp
 builder.Services.AddBachsClient(builder.Configuration);

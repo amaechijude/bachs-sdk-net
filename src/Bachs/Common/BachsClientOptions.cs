@@ -13,6 +13,11 @@ namespace Bachs.Common;
 public sealed class BachsClientOptions
 {
     /// <summary>
+    /// Default configuration section name for <see cref="BachsClientOptions"/>.
+    /// </summary>
+    public const string SectionName = "BachsClientOptions";
+
+    /// <summary>
     /// Default production base URL.
     /// </summary>
     public const string DefaultProductionBaseUrl = "https://api.bachs.io";

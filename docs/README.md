@@ -65,19 +65,24 @@ overload require a non-empty API key and webhook secret:
   `WebhookSecret` via `BachsClientOptions.Validate()` at startup
   (`ValidateOnStart()`) or when options are first resolved, throwing
   `OptionsValidationException` if either is missing or invalid.
-- `AddBachsClient(services, configuration)` binds the required
-  `BachsClientOptions` section via
-  `configuration.GetRequiredSection(nameof(BachsClientOptions))`, throwing
-  `InvalidOperationException` at registration time if the section is missing,
-  and validates the bound options at startup (`ValidateOnStart()`) or when
+- `AddBachsClient(services, configuration, sectionName?)` binds
+  `sectionName` when specified. When omitted, it binds the
+  `BachsClientOptions` section on a root `IConfiguration` (or nested inside a
+  passed `IConfigurationSection`), or binds the passed section directly. It
+  throws `InvalidOperationException` at registration time if the resolved
+  section does not exist, and validates the bound options via
+  `BachsClientOptions.Validate()` at startup (`ValidateOnStart()`) or when
   first resolved.
 
 #### Configuring with `appsettings.json` per environment
 
-Pass the root `IConfiguration` (not `GetSection(...)`):
+Pass the root `IConfiguration`, a custom section name, or a pre-scoped
+`IConfigurationSection`:
 
 ```csharp
-builder.Services.AddBachsClient(builder.Configuration);
+builder.Services.AddBachsClient(builder.Configuration);                       // binds "BachsClientOptions"
+builder.Services.AddBachsClient(builder.Configuration, "Bachs");              // binds "Bachs"
+builder.Services.AddBachsClient(builder.Configuration.GetSection("Bachs"));   // binds the section directly
 ```
 
 ASP.NET Core loads `appsettings.json`, overlays

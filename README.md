@@ -111,6 +111,11 @@ You can also bind directly from `IConfiguration` using the required
 ```csharp
 // In Program.cs
 builder.Services.AddBachsClient(builder.Configuration);
+
+// Or bind a pre-scoped IConfigurationSection directly
+// (if it contains a nested "BachsClientOptions" section, that nested section is bound)
+IConfigurationSection section = builder.Configuration.GetSection("Bachs");
+builder.Services.AddBachsClient(section);
 ```
 
 In `appsettings.json` (shared defaults across environments; leave secrets out of
@@ -159,11 +164,13 @@ Override environment-specific values in `appsettings.{Environment}.json`:
 - For a mock server or proxy, set `"Environment": "Custom"` and provide an
   absolute `"BaseUrl"`.
 
-> **Note:** `AddBachsClient(builder.Configuration)` looks up the required
-> `BachsClientOptions` section via `GetRequiredSection("BachsClientOptions")`.
-> Pass the root `builder.Configuration` (not a pre-scoped sub-section), or an
-> `InvalidOperationException` is thrown at registration time. Both `ApiKey` and
-> `WebhookSecret` are required and validated on startup (`ValidateOnStart()`).
+> **Note:** `AddBachsClient(builder.Configuration)` looks up the
+> `BachsClientOptions` section on a root `IConfiguration`. You can also pass a
+> custom section name (`AddBachsClient(builder.Configuration, "Bachs")`) or a
+> pre-scoped section (`AddBachsClient(builder.Configuration.GetSection("Bachs"))`).
+> An `InvalidOperationException` is thrown at registration time if the resolved
+> section does not exist. Both `ApiKey` and `WebhookSecret` are required and
+> validated on startup (`ValidateOnStart()`).
 
 You can now inject either the root `IBachsClient` or specific sub-clients into your endpoints and services:
 
