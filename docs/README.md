@@ -56,9 +56,13 @@ Issues related to the SDK should be reported in this repository, not to Bachs su
    app.MapPost("/checkout", async (ICheckoutSessionsClient checkoutClient) => { ... });
    ```
 
-Both the `AddBachsClient(services, apiKey, webhookSecret)` overload and options-based `AddBachsClient(services, options => ...)`
- requires both non-empty
-strings and throws `ArgumentException` if either is null, empty, or whitespace.
+Both `AddBachsClient` overloads require a non-empty API key and webhook secret.
+The `AddBachsClient(services, apiKey, webhookSecret)` overload throws
+`ArgumentException` if either argument is null, empty, or whitespace. The
+options-based `AddBachsClient(services, options => ...)` overload validates
+both `ApiKey` and `WebhookSecret` via `BachsClientOptions.Validate()` at
+startup (`ValidateOnStart()`) or when options are first resolved, throwing
+`OptionsValidationException` if either is missing or invalid.
 The package is named `Bachs.Sdk`; the outbound HTTP header currently identifies
 the SDK as `User-Agent: Bachs.Net/<version>`.
 
@@ -128,7 +132,7 @@ The options object exposes the following settable properties and computed conven
 | `Environment` | `BachsEnvironment?` | `null`; inferred from `BaseUrl` or the API key, with sandbox as the safe fallback. |
 | `BaseUrl` | `string?` | `null`; required for `BachsEnvironment.Custom`, and must be an absolute URI. |
 | `AccountId` | `string?` | `null`; default account sent in the `X-Account-Id` header. |
-| `WebhookSecret` | `string`; default secret for webhook verification. |
+| `WebhookSecret` | `string` | Required; default secret for webhook verification. |
 | `TotalRequestTimeout` | `TimeSpan` | 30 seconds. |
 | `AttemptTimeout` | `TimeSpan` | 10 seconds. |
 | `MaxRetries` | `int` | 3 retries after the initial attempt. |

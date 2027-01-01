@@ -81,8 +81,8 @@ var optionsClient = new BachsClient(new BachsClientOptions
 
 Standalone clients use a shared `HttpClient`. To apply the configurable timeout,
 retry, and circuit-breaker pipeline, register the client with `AddBachsClient`.
-When the webhook secret is configured, the DI-registered `IWebhookEventValidator`
-uses it as the default secret during verification.
+The DI-registered `IWebhookEventValidator` uses the configured webhook secret
+as the default secret during verification.
 
 ---
 

@@ -22,11 +22,14 @@ public static class BachsServiceExtensions
         /// Registers the Bachs API client and sub-clients in the dependency injection container.
         /// </summary>
         /// <remarks>
+        /// Both <see cref="BachsClientOptions.ApiKey"/> and <see cref="BachsClientOptions.WebhookSecret"/>
+        /// are required. Options are validated with <see cref="BachsClientOptions.Validate"/> at startup
+        /// via <c>ValidateOnStart()</c> or when first resolved, throwing <see cref="OptionsValidationException"/>
+        /// if either is missing or invalid.
         /// The registered client uses a standard HTTP resilience pipeline configured from
         /// <see cref="BachsClientOptions"/>. Its retries replace the standalone client's retry loop.
-        /// Options are validated with <see cref="BachsClientOptions.Validate"/> when first resolved.
         /// </remarks>
-        /// <param name="configureOptions">Delegate to configure <see cref="BachsClientOptions"/>.</param>
+        /// <param name="configureOptions">Delegate to configure <see cref="BachsClientOptions"/>. Must set non-empty <see cref="BachsClientOptions.ApiKey"/> and <see cref="BachsClientOptions.WebhookSecret"/> values.</param>
         /// <returns>The service collection for further service registration.</returns>
         public IServiceCollection AddBachsClient(Action<BachsClientOptions> configureOptions)
         {
@@ -53,9 +56,10 @@ public static class BachsServiceExtensions
         /// <summary>
         /// Registers the Bachs API client and sub-clients in the dependency injection container with the specified API key and webhook secret.
         /// </summary>
-        /// <param name="apiKey"></param>
-        /// <param name="webhookSecret"></param>
+        /// <param name="apiKey">The required Bachs secret API key (starts with <c>sk_sandbox_</c> or <c>sk_live_</c>). Must not be null, empty, or whitespace.</param>
+        /// <param name="webhookSecret">The required Bachs webhook signing secret (starts with <c>whsec_</c>). Must not be null, empty, or whitespace.</param>
         /// <returns>The service collection for further service registration.</returns>
+        /// <exception cref="ArgumentException">Thrown when <paramref name="apiKey"/> or <paramref name="webhookSecret"/> is null, empty, or whitespace.</exception>
         public IServiceCollection AddBachsClient(string apiKey, string webhookSecret)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(apiKey);

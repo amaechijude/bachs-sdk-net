@@ -249,7 +249,7 @@ fail-fast configuration errors at construction time.
 ```csharp
 // Standalone: shared static HttpClient (no socket exhaustion)
 var client = new BachsClient("sk_sandbox_...", "whsec_...");
-var client = new BachsClient(new BachsClientOptions { ApiKey = "sk_sandbox_..." });
+var client = new BachsClient(new BachsClientOptions { ApiKey = "sk_sandbox_...", WebhookSecret = "whsec_..." });
 
 // DI: HttpClient from IHttpClientFactory + IOptions<BachsClientOptions>
 services.AddBachsClient("sk_sandbox_...", "whsec_...");
@@ -422,7 +422,7 @@ makes `BachsResponse<T>` a clean value carrier.
   `ValidateTypedEvent`, and non-throwing `TryValidate*` variants. Takes an explicit
   secret on every call.
 - `WebhookEventValidator` — standalone instance class implementing `IWebhookEventValidator`.
-  It never makes HTTP calls, pulls an optional default secret from
+  It never makes HTTP calls, pulls the default secret from
   `IOptions<BachsClientOptions>` when registered by `AddBachsClient(...)`, and resolves
   the secret per call. Registered as a singleton.
 
