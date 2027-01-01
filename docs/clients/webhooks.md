@@ -701,7 +701,7 @@ switch (rawEvent.Type)
 - `Status` (`string`): `active`, `disabled`.
 - `CreatedAt` (`DateTimeOffset`): Creation timestamp.
 
-### [`WebhookEventRecord`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Models/Webhooks/WebhookEndpoint.cs)
+### [`BachsWebhookEventRecord`](https://github.com/amaechijude/bachs-sdk-net/blob/main/src/Bachs/Models/Webhooks/BachsWebhookEventRecord.cs)
 - `Id` (`string`): Starts with `evt_`.
 - `Type` (`string`): Event topic code (e.g. `collection.succeeded`).
 - `Data` (`JsonElement`): Raw event payload dictionary.

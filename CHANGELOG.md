@@ -17,12 +17,14 @@ Notable changes to Bachs.Sdk are recorded here.
 - Changed `BachsPagination.Total` from `int?` to `int`.
 - Changed `BachsCurrency` from an `enum` to a string-backed `readonly record struct` (using `BachsCurrencyJsonConverter`), preserving unknown API currency strings verbatim while supporting case-insensitive equality and dictionary keys (`ReadAsPropertyName` / `WriteAsPropertyName`).
 - Changed `IVirtualAccountsClient.GetAsync` / `VirtualAccountsClient.GetAsync` parameter `currency` from `BachsCurrency currency = BachsCurrency.NGN` to `BachsCurrency? currency = null` (still defaulting to `BachsCurrency.NGN` at runtime).
+- `IWebhooksClient.ListEventsAsync(...)` now returns `Task<BachsResponse<BachsListWebhookEvents>>` instead of `Task<BachsResponse<IReadOnlyList<WebhookEventRecord>>>` (replaced `WebhookEventRecord` with `BachsWebhookEventRecord` and `BachsListWebhookEvents`).
 
 ### Added
 
 - Added `BachsPrice.Zero` static property.
 - Added the `balance_alert.triggered` webhook event (`BalanceAlertEventData` and `BalanceAlertTriggeredEvent`).
 - Added `BachsCountry` enum and expanded `BachsCurrency` with additional fiat and crypto constants (preserving unknown currency strings verbatim; `BachsCurrency.Unknown` is used for `null`, empty, or non-string values).
+- Added GitHub Actions workflow (`.github/workflows/release.yml`) to build, test, and publish to NuGet via Trusted Publishing on tag push.
 
 ### Changed
 
