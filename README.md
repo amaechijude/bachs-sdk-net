@@ -7,9 +7,9 @@
 [![.NET](https://img.shields.io/badge/.NET-10%20%7C%2011-512BD4.svg)](https://dotnet.microsoft.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-## Version 3.0.0
+## Version 3.0.1
 
-Version 3.0.0 targets .NET 10 and .NET 11 (the .NET 8 and .NET 9 targets were dropped in 2.0.0). This major release updates the `Payment`, `Balance`, and `MiscClient` APIs to match the Bachs API, adds `BachsPrice.Zero` with null-safe `BachsPrice` deserialization, converts `BachsCurrency` to a string-backed `readonly record struct` that preserves unknown currency strings verbatim (including dictionary keys), adds `BachsCountry`, adds the `balance_alert.triggered` webhook event, and fixes empty-body `DELETE` responses. See the [changelog](https://github.com/amaechijude/bachs-sdk-net/blob/main/CHANGELOG.md) for all breaking changes and details.
+Version 3.0.1 targets .NET 10 and .NET 11 (the .NET 8 and .NET 9 targets were dropped in 2.0.0). This release builds on 3.0.0, which updated the `Payment`, `Balance`, and `MiscClient` APIs to match the Bachs API, added `BachsPrice.Zero` with null-safe `BachsPrice` deserialization, converted `BachsCurrency` to a string-backed `readonly record struct` that preserves unknown currency strings verbatim (including dictionary keys), added `BachsCountry`, added the `balance_alert.triggered` webhook event, and fixed empty-body `DELETE` responses. See the [changelog](https://github.com/amaechijude/bachs-sdk-net/blob/main/CHANGELOG.md) for all breaking changes and details.
 
 ## Disclaimer
 
@@ -47,13 +47,13 @@ Issues related to the SDK should be reported in this repository, not to Bachs su
 Install the package via NuGet CLI:
 
 ```bash
-dotnet add package Bachs.Sdk --version 3.0.0
+dotnet add package Bachs.Sdk --version 3.0.1
 ```
 
 Or via Package Manager Console in Visual Studio:
 
 ```powershell
-Install-Package Bachs.Sdk -Version 3.0.0
+Install-Package Bachs.Sdk -Version 3.0.1
 ```
 
 Omit the version flag to install the latest published release.

@@ -2,6 +2,16 @@
 
 Notable changes to Bachs.Sdk are recorded here.
 
+## [3.0.1] - 2027-01-01
+
+### Changed
+
+- Bumped package version to `3.0.1` and updated `PackageProjectUrl` to `https://bachs-sdk-net-docs.vercel.app`.
+
+### Documentation
+
+- Updated `README.md` and `CHANGELOG.md` for `3.0.1`.
+
 ## [3.0.0] - 2026-12-21
 
 ### Breaking changes
