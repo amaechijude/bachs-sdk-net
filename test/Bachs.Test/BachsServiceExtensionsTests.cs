@@ -46,6 +46,7 @@ public sealed class BachsServiceExtensionsTests
         var result = services.AddBachsClient(options =>
         {
             options.ApiKey = "sk_sandbox_testkey123";
+            options.WebhookSecret = "whsec_test123";
             options.CircuitBreakerFailureRatio = 0.3;
         });
 

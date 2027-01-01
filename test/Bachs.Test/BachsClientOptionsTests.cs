@@ -14,9 +14,13 @@ public sealed class BachsClientOptionsTests
     }
 
     [Fact]
-    public void Validate_Succeeds_WhenApiKeyIsProvided()
+    public void Validate_Succeeds_WhenApiKeyAndWebhookSecretAreProvided()
     {
-        var options = new BachsClientOptions { ApiKey = "sk_sandbox_test123" };
+        var options = new BachsClientOptions
+        {
+            ApiKey = "sk_sandbox_test123",
+            WebhookSecret = "whsec_test123",
+        };
 
         options.Validate(); // Should not throw
     }
@@ -61,6 +65,7 @@ public sealed class BachsClientOptionsTests
         var options = new BachsClientOptions
         {
             ApiKey = "sk_sandbox_test123",
+            WebhookSecret = "whsec_test123",
             CircuitBreakerFailureRatio = 0,
         };
 
@@ -73,6 +78,7 @@ public sealed class BachsClientOptionsTests
         var options = new BachsClientOptions
         {
             ApiKey = "sk_sandbox_test123",
+            WebhookSecret = "whsec_test123",
             CircuitBreakerBreakDuration = TimeSpan.Zero,
         };
 

@@ -271,27 +271,38 @@ public sealed class BachsClientOptions
     {
         var environment = GetEffectiveEnvironment();
 
-        throw environment switch
+        if (environment == BachsEnvironment.Custom && string.IsNullOrWhiteSpace(BaseUrl))
         {
-            // Guard against pointing a key at the wrong environment.
-            BachsEnvironment.Live
-                when !ApiKey.StartsWith(_liveKeyPrefix, StringComparison.Ordinal) =>
-                new BachsInvalidOperationException(
-                    "Environment is Live but the API key does not start with 'sk_live_'."
-                ),
-            BachsEnvironment.Sandbox
-                when !ApiKey.StartsWith(_sandboxKeyPrefix, StringComparison.Ordinal) =>
-                new BachsInvalidOperationException(
-                    "Environment is Sandbox but the API key does not start with 'sk_sandbox_'."
-                ),
-            BachsEnvironment.Custom
-                when string.IsNullOrWhiteSpace(BaseUrl)
-                    || !Uri.TryCreate(BaseUrl, UriKind.Absolute, out _) =>
-                new BachsInvalidOperationException(
-                    "BaseUrl is required when Environment is Custom. It must be an absolute URI."
-                ),
-            _ => new BachsInvalidOperationException("Invalid environment configuration."),
-        };
+            throw new BachsInvalidOperationException(
+                "BaseUrl is required when Environment is Custom."
+            );
+        }
+
+        if (!string.IsNullOrWhiteSpace(BaseUrl) && !Uri.TryCreate(BaseUrl, UriKind.Absolute, out _))
+        {
+            throw new BachsInvalidOperationException("BaseUrl must be an absolute URI.");
+        }
+
+        // Guard against pointing a key at the wrong environment.
+        if (
+            environment == BachsEnvironment.Live
+            && !ApiKey.StartsWith(_liveKeyPrefix, StringComparison.Ordinal)
+        )
+        {
+            throw new BachsInvalidOperationException(
+                "Environment is Live but the API key does not start with 'sk_live_'."
+            );
+        }
+
+        if (
+            environment == BachsEnvironment.Sandbox
+            && !ApiKey.StartsWith(_sandboxKeyPrefix, StringComparison.Ordinal)
+        )
+        {
+            throw new BachsInvalidOperationException(
+                "Environment is Sandbox but the API key does not start with 'sk_sandbox_'."
+            );
+        }
     }
 
     private void ValidateTimeouts()

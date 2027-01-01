@@ -280,7 +280,11 @@ public sealed class CheckoutSessionTests
         var httpClient = new HttpClient(handler);
         var client = new BachsClient(
             httpClient,
-            new BachsClientOptions { ApiKey = "sk_sandbox_test123" }
+            new BachsClientOptions
+            {
+                ApiKey = "sk_sandbox_test123",
+                WebhookSecret = "whsec_test123",
+            }
         );
 
         var createReq = CreateCheckoutSessionRequestBuilder

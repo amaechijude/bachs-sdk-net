@@ -204,20 +204,27 @@ public sealed class BachsWebhookTests
     }
 
     [Fact]
-    public void WebhooksClient_ValidateEvent_Throws_When_No_Secret_Provided_Or_Configured()
+    public void BachsClient_Throws_When_WebhookSecret_Is_Empty()
     {
         var options = new Bachs.Common.BachsClientOptions
         {
             ApiKey = "sk_sandbox_test123",
-            WebhookSecret = null,
+            WebhookSecret = "",
         };
-        using var client = new Bachs.Clients.BachsClient(options);
+
+        Assert.Throws<BachsInvalidOperationException>(() => new Bachs.Clients.BachsClient(options));
+    }
+
+    [Fact]
+    public void WebhookEventValidator_ValidateEvent_Throws_When_No_Secret_Provided_Or_Configured()
+    {
+        IWebhookEventValidator validator = new WebhookEventValidator();
 
         var payload = """{"id":"evt_client_123","type":"collection.succeeded"}""";
         var header = "t=123,v1=abc";
 
         Assert.Throws<BachsInvalidOperationException>(() =>
-            client.Webhooks.ValidateEvent(GetByte(payload), header)
+            validator.ValidateEvent(GetByte(payload), header)
         );
     }
 

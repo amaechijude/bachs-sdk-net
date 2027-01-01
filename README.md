@@ -105,6 +105,66 @@ builder.Services.AddBachsClient(options =>
 var app = builder.Build();
 ```
 
+You can also bind directly from `IConfiguration` using the required
+`BachsClientOptions` section:
+
+```csharp
+// In Program.cs
+builder.Services.AddBachsClient(builder.Configuration);
+```
+
+In `appsettings.json` (shared defaults across environments; leave secrets out of
+committed files and supply them via user secrets, environment variables, or a
+secret manager):
+
+```json
+{
+  "BachsClientOptions": {
+    "TotalRequestTimeout": "00:00:30",
+    "AttemptTimeout": "00:00:10",
+    "MaxRetries": 3,
+    "RetryDelay": "00:00:00.500",
+    "MaxRetryDelay": "00:00:05",
+    "EnableCircuitBreaker": true,
+    "CircuitBreakerFailureRatio": 0.5,
+    "CircuitBreakerMinimumThroughput": 20,
+    "CircuitBreakerSamplingDuration": "00:00:30",
+    "CircuitBreakerBreakDuration": "00:00:15"
+  }
+}
+```
+
+Override environment-specific values in `appsettings.{Environment}.json`:
+
+- `appsettings.Development.json` (Sandbox; pair with `dotnet user-secrets` for keys):
+  ```json
+  {
+    "BachsClientOptions": {
+      "Environment": "Sandbox",
+      "ApiKey": "sk_sandbox_your_secret_key",
+      "WebhookSecret": "whsec_your_webhook_secret"
+    }
+  }
+  ```
+- `appsettings.Production.json` (Live; provide `ApiKey` and `WebhookSecret` via
+  environment variables `BachsClientOptions__ApiKey` and
+  `BachsClientOptions__WebhookSecret` or a secret manager):
+  ```json
+  {
+    "BachsClientOptions": {
+      "Environment": "Live"
+    }
+  }
+  ```
+- For a mock server or proxy, set `"Environment": "Custom"` and provide an
+  absolute `"BaseUrl"`.
+
+> **Note:** `AddBachsClient(builder.Configuration)` looks up the required
+> `BachsClientOptions` section via `GetRequiredSection("BachsClientOptions")`.
+> Pass the root `builder.Configuration` (not a pre-scoped sub-section), or an
+> `InvalidOperationException` is thrown at registration time. Both `ApiKey` and
+> `WebhookSecret` are required and validated on startup (`ValidateOnStart()`).
+
 You can now inject either the root `IBachsClient` or specific sub-clients into your endpoints and services:
 
 ```csharp

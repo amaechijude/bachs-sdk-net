@@ -66,7 +66,11 @@ public sealed class BachsClientTests
         var httpClient = new HttpClient(handler);
         var client = new BachsClient(
             httpClient,
-            new BachsClientOptions { ApiKey = "sk_sandbox_testkey123" }
+            new BachsClientOptions
+            {
+                ApiKey = "sk_sandbox_testkey123",
+                WebhookSecret = "whsec_test123",
+            }
         );
 
         await client.Products.ListAsync();
@@ -103,7 +107,11 @@ public sealed class BachsClientTests
         var httpClient = new HttpClient(handler);
         var client = new BachsClient(
             httpClient,
-            new BachsClientOptions { ApiKey = "sk_sandbox_testkey123" }
+            new BachsClientOptions
+            {
+                ApiKey = "sk_sandbox_testkey123",
+                WebhookSecret = "whsec_test123",
+            }
         );
 
         var requestOptions = new BachsRequestOptions()
@@ -148,7 +156,11 @@ public sealed class BachsClientTests
 
         var client = new BachsClient(
             new HttpClient(handler),
-            new BachsClientOptions { ApiKey = "sk_sandbox_testkey123" }
+            new BachsClientOptions
+            {
+                ApiKey = "sk_sandbox_testkey123",
+                WebhookSecret = "whsec_test123",
+            }
         );
 
         var result = await client.Webhooks.DeleteEndpointAsync("wh_123");
@@ -171,7 +183,11 @@ public sealed class BachsClientTests
 
         var client = new BachsClient(
             new HttpClient(handler),
-            new BachsClientOptions { ApiKey = "sk_sandbox_testkey123" }
+            new BachsClientOptions
+            {
+                ApiKey = "sk_sandbox_testkey123",
+                WebhookSecret = "whsec_test123",
+            }
         );
 
         var result = await client.PayoutDestinations.DeleteAsync("dest_123");
@@ -198,7 +214,11 @@ public sealed class BachsClientTests
 
         var client = new BachsClient(
             new HttpClient(handler),
-            new BachsClientOptions { ApiKey = "sk_sandbox_testkey123" }
+            new BachsClientOptions
+            {
+                ApiKey = "sk_sandbox_testkey123",
+                WebhookSecret = "whsec_test123",
+            }
         );
 
         var result = await client.Misc.GetSupportedCurrenciesAsync();
@@ -228,7 +248,11 @@ public sealed class BachsClientTests
 
         var client = new BachsClient(
             new HttpClient(handler),
-            new BachsClientOptions { ApiKey = "sk_sandbox_testkey123" }
+            new BachsClientOptions
+            {
+                ApiKey = "sk_sandbox_testkey123",
+                WebhookSecret = "whsec_test123",
+            }
         );
 
         var result = await client.Misc.GetBanksAsync(BachsCountry.NG);

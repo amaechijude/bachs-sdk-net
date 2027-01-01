@@ -56,13 +56,96 @@ Issues related to the SDK should be reported in this repository, not to Bachs su
    app.MapPost("/checkout", async (ICheckoutSessionsClient checkoutClient) => { ... });
    ```
 
-Both `AddBachsClient` overloads require a non-empty API key and webhook secret.
-The `AddBachsClient(services, apiKey, webhookSecret)` overload throws
-`ArgumentException` if either argument is null, empty, or whitespace. The
-options-based `AddBachsClient(services, options => ...)` overload validates
-both `ApiKey` and `WebhookSecret` via `BachsClientOptions.Validate()` at
-startup (`ValidateOnStart()`) or when options are first resolved, throwing
-`OptionsValidationException` if either is missing or invalid.
+Both `AddBachsClient` delegate/credentials overloads and the `IConfiguration`
+overload require a non-empty API key and webhook secret:
+
+- `AddBachsClient(services, apiKey, webhookSecret)` throws `ArgumentException`
+  if either argument is null, empty, or whitespace.
+- `AddBachsClient(services, options => ...)` validates both `ApiKey` and
+  `WebhookSecret` via `BachsClientOptions.Validate()` at startup
+  (`ValidateOnStart()`) or when options are first resolved, throwing
+  `OptionsValidationException` if either is missing or invalid.
+- `AddBachsClient(services, configuration)` binds the required
+  `BachsClientOptions` section via
+  `configuration.GetRequiredSection(nameof(BachsClientOptions))`, throwing
+  `InvalidOperationException` at registration time if the section is missing,
+  and validates the bound options at startup (`ValidateOnStart()`) or when
+  first resolved.
+
+#### Configuring with `appsettings.json` per environment
+
+Pass the root `IConfiguration` (not `GetSection(...)`):
+
+```csharp
+builder.Services.AddBachsClient(builder.Configuration);
+```
+
+ASP.NET Core loads `appsettings.json`, overlays
+`appsettings.{Environment}.json`, and then applies environment variables and
+user secrets:
+
+```jsonc
+// appsettings.json — shared non-secret defaults
+{
+  "BachsClientOptions": {
+    "TotalRequestTimeout": "00:00:30",
+    "AttemptTimeout": "00:00:10",
+    "MaxRetries": 3,
+    "RetryDelay": "00:00:00.500",
+    "MaxRetryDelay": "00:00:05",
+    "EnableCircuitBreaker": true,
+    "CircuitBreakerFailureRatio": 0.5,
+    "CircuitBreakerMinimumThroughput": 20,
+    "CircuitBreakerSamplingDuration": "00:00:30",
+    "CircuitBreakerBreakDuration": "00:00:15"
+  }
+}
+```
+
+```jsonc
+// appsettings.Development.json — sandbox (or store keys in dotnet user-secrets)
+{
+  "BachsClientOptions": {
+    "Environment": "Sandbox",
+    "ApiKey": "sk_sandbox_...",
+    "WebhookSecret": "whsec_..."
+  }
+}
+```
+
+```jsonc
+// appsettings.Production.json — live (supply secrets via env vars or secret manager)
+{
+  "BachsClientOptions": {
+    "Environment": "Live"
+  }
+}
+```
+
+```jsonc
+// Custom proxy or mock server
+{
+  "BachsClientOptions": {
+    "Environment": "Custom",
+    "BaseUrl": "https://mock.internal.example",
+    "ApiKey": "sk_sandbox_...",
+    "WebhookSecret": "whsec_..."
+  }
+}
+```
+
+- `TimeSpan` properties bind from `"hh:mm:ss"` (or `"hh:mm:ss.fff"`) strings.
+- `Environment` accepts `"Sandbox"`, `"Live"`, or `"Custom"`. When omitted,
+  it is inferred from `BaseUrl` or the `ApiKey` prefix, defaulting to `Sandbox`.
+- For production or CI, provide required secrets with environment variables
+  (`BachsClientOptions__ApiKey` and `BachsClientOptions__WebhookSecret`) or a
+  secret manager rather than committing them to `appsettings.json`.
+- For local development with user secrets:
+  ```bash
+  dotnet user-secrets set "BachsClientOptions:ApiKey" "sk_sandbox_..."
+  dotnet user-secrets set "BachsClientOptions:WebhookSecret" "whsec_..."
+  ```
+
 The package is named `Bachs.Sdk`; the outbound HTTP header currently identifies
 the SDK as `User-Agent: Bachs.Net/<version>`.
 

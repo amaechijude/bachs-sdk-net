@@ -2,6 +2,7 @@ using System.Net;
 using Bachs.Clients;
 using Bachs.Common;
 using Bachs.WebHooks;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Http.Resilience;
@@ -36,7 +37,14 @@ public static class BachsServiceExtensions
             ArgumentNullException.ThrowIfNull(services);
             ArgumentNullException.ThrowIfNull(configureOptions);
 
-            services.AddOptions<BachsClientOptions>().Configure(configureOptions).ValidateOnStart();
+            services
+                .AddOptions<BachsClientOptions>()
+                .Configure(configureOptions)
+                .Validate(
+                    options => options.IsValid(out _),
+                    "Invalid BachsClientOptions configuration."
+                )
+                .ValidateOnStart();
 
             services.TryAddEnumerable(
                 ServiceDescriptor.Singleton<
@@ -69,6 +77,49 @@ public static class BachsServiceExtensions
                 options.ApiKey = apiKey;
                 options.WebhookSecret = webhookSecret;
             });
+        }
+
+        /// <summary>
+        /// Registers the Bachs API client and sub-clients in the dependency injection container using configuration from an <see cref="IConfiguration"/> instance.
+        /// </summary>
+        /// <remarks>
+        /// Binds options from the required <c>BachsClientOptions</c> configuration section (e.g., in
+        /// <c>appsettings.json</c> and environment-specific <c>appsettings.{Environment}.json</c> files).
+        /// Both <see cref="BachsClientOptions.ApiKey"/> and <see cref="BachsClientOptions.WebhookSecret"/>
+        /// are required. Options are validated at startup via <c>ValidateOnStart()</c> or when first resolved,
+        /// throwing <see cref="OptionsValidationException"/> if required values are missing or invalid.
+        /// </remarks>
+        /// <param name="configuration">The root <see cref="IConfiguration"/> instance containing a <c>BachsClientOptions</c> section.</param>
+        /// <returns>The service collection for further service registration.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="services"/> or <paramref name="configuration"/> is <see langword="null"/>.</exception>
+        /// <exception cref="InvalidOperationException">Thrown when the <c>BachsClientOptions</c> section does not exist in <paramref name="configuration"/>.</exception>
+        public IServiceCollection AddBachsClient(IConfiguration configuration)
+        {
+            ArgumentNullException.ThrowIfNull(services);
+            ArgumentNullException.ThrowIfNull(configuration);
+
+            services
+                .AddOptions<BachsClientOptions>()
+                .Bind(configuration.GetRequiredSection(nameof(BachsClientOptions)))
+                .Validate(
+                    options => options.IsValid(out _),
+                    "Invalid BachsClientOptions configuration."
+                )
+                .ValidateOnStart();
+
+            services.TryAddEnumerable(
+                ServiceDescriptor.Singleton<
+                    IValidateOptions<BachsClientOptions>,
+                    BachsClientOptionsValidator
+                >()
+            );
+
+            services.AddSingleton<IWebhookEventValidator, WebhookEventValidator>(
+                sp => new WebhookEventValidator(
+                    sp.GetRequiredService<IOptions<BachsClientOptions>>().Value
+                )
+            );
+            return RegisterClientCore(services);
         }
     }
 

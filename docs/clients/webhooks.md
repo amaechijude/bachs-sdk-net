@@ -245,6 +245,17 @@ builder.Services.AddBachsClient(options =>
 });
 ```
 
+Or bind directly from the required `BachsClientOptions` section in
+`appsettings.json` / `appsettings.{Environment}.json` (with secrets supplied via
+user secrets, environment variables `BachsClientOptions__ApiKey` and
+`BachsClientOptions__WebhookSecret`, or a secret manager):
+
+```csharp
+builder.Services.AddBachsClient(builder.Configuration);
+```
+
+See [Configuring with `appsettings.json` per environment](../README.md#configuring-with-appsettingsjson-per-environment) for full environment examples.
+
 Then inject `IWebhookEventValidator` directly into your webhook handler. The DI registration is a singleton `WebhookEventValidator` that never makes HTTP calls, so validation does not create an `HttpClient`.
 
 ### Migrating from `IWebhooksClient` to `IWebhookEventValidator`
